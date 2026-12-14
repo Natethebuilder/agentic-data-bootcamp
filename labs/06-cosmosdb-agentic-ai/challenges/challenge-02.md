@@ -16,6 +16,10 @@ Build a simple chat GUI, first with a mock bot and then connected to the real LL
 06. Connect the chat to the real LLM (FOUNDRY_ENDPOINT and CHAT_DEPLOYMENT in connection.txt) and keep the conversation history in the chats container in Cosmos DB (COSMOS_ENDPOINT and COSMOS_DATABASE in connection.txt). Keep it simple according to copilot-instructions.md.
 ```
 
+## Verify
+
+To see the stored conversations, open your Cosmos DB account in the Azure portal and go to **Data Explorer**. Select the gear icon at the top right and set **Enable Entra ID RBAC** to **True**. The default, **Automatic**, can leave the data hidden, because the account has no keys. Then open the `chats` container and select **Items**.
+
 ## Success criteria
 
 The constitution drives most of these checks even though the prompts do not repeat them.
