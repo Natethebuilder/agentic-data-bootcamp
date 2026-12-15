@@ -255,6 +255,10 @@ function Invoke-LabRestRequest {
         }
         if ($status -eq 202 -and $Audience -eq 'Fabric') {
             $location = Get-LabHeaderValue $response.Headers 'Location'
+            # Location can name a regional host the token must not go to; the public endpoint serves the
+            # same operation by its ID.
+            $operationId = Get-LabHeaderValue $response.Headers 'x-ms-operation-id'
+            if ($operationId -match $LabGuidPattern) { $location = "/v1/operations/$operationId" }
             if ($location) {
                 return Wait-LabFabricOperation -Location $location -Deadline $deadline `
                     -RetryAfter (Get-LabHeaderValue $response.Headers 'Retry-After')
@@ -287,8 +291,10 @@ function Wait-LabFabricOperation {
         $RetryAfter = Get-LabHeaderValue $state.Headers 'Retry-After'
         if ($status -eq 'Succeeded') {
             $resultLocation = Get-LabHeaderValue $state.Headers 'Location'
-            if ($resultLocation) { return Invoke-LabRestRequest -Audience Fabric -Uri $resultLocation }
-            return $state
+            if (-not $resultLocation) { return $state }
+            # An operation polled by ID has its result next to it on the public endpoint.
+            if ($Location.StartsWith('/')) { $resultLocation = "$Location/result" }
+            return Invoke-LabRestRequest -Audience Fabric -Uri $resultLocation
         }
         if ($status -eq 'Failed') {
             $failure = Get-LabValue $state.Body 'error'

@@ -6,6 +6,7 @@
 $global:FakeSpObjectId = '00000000-0000-0000-0000-0000000000aa'
 $global:FakeOpenAiUserRoleId = '5e0bd9bd-7b93-4f28-af87-19fc36ad61bd'
 $global:FakeRegionNames = @{ swedencentral = 'Sweden Central'; northeurope = 'North Europe'; westeurope = 'West Europe' }
+$global:FakeRegionalFabricEndpoint = 'https://wabi-north-europe-redirect.analysis.windows.net'
 
 function New-FakeCloud {
     param([string[]]$F2Regions = @('swedencentral', 'northeurope', 'westeurope'))
@@ -21,6 +22,7 @@ function New-FakeCloud {
         RoleAssignments     = [System.Collections.Generic.List[hashtable]]::new()
         GroupMembers        = @{}
         Workspaces          = [ordered]@{}
+        Operations          = @{}
         Deployments         = [System.Collections.Generic.List[hashtable]]::new()
         FailWorkspaceCreate = $false
         FailAfterPostgres   = $false
@@ -39,11 +41,11 @@ function ConvertTo-FakeBase64Url([string]$Text) {
     [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($Text)).TrimEnd('=').Replace('+', '-').Replace('/', '_')
 }
 
-function New-FakeResponse([int]$Status, $Body = $null) {
+function New-FakeResponse([int]$Status, $Body = $null, [hashtable]$Headers = @{}) {
     [pscustomobject]@{
         StatusCode = $Status
         Content    = if ($null -eq $Body) { '' } else { $Body | ConvertTo-Json -Depth 20 }
-        Headers    = @{}
+        Headers    = $Headers
     }
 }
 
@@ -271,7 +273,18 @@ function Invoke-FakeFabric([string]$Method, [string]$Path, $Body) {
         $workspace = $cloud.Workspaces[$Matches[1]]
         if ($workspace['IdentityId']) { return New-FakeResponse 400 @{ errorCode = 'WorkspaceIdentityAlreadyExists'; message = 'exists' } }
         $workspace.IdentityId = [guid]::NewGuid().ToString()
-        return New-FakeResponse 200 @{ applicationId = [guid]::NewGuid().ToString(); servicePrincipalId = $workspace.IdentityId }
+        # Like Fabric: a long-running operation whose Location names a regional host the fake does not serve.
+        $operationId = [guid]::NewGuid().ToString()
+        $cloud.Operations[$operationId] = @{ applicationId = [guid]::NewGuid().ToString(); servicePrincipalId = $workspace.IdentityId }
+        return New-FakeResponse 202 $null @{ Location = "$($global:FakeRegionalFabricEndpoint)/v1/operations/$operationId"
+            'x-ms-operation-id' = $operationId; 'Retry-After' = '1' }
+    }
+    if ($Path -match '^/v1/operations/([^/]+)$' -and $cloud.Operations.ContainsKey($Matches[1])) {
+        return New-FakeResponse 200 @{ status = 'Succeeded'; percentComplete = 100 } @{
+            Location = "$($global:FakeRegionalFabricEndpoint)/v1/operations/$($Matches[1])/result" }
+    }
+    if ($Path -match '^/v1/operations/([^/]+)/result$' -and $cloud.Operations.ContainsKey($Matches[1])) {
+        return New-FakeResponse 200 $cloud.Operations[$Matches[1]]
     }
     if ($Path -match '^/v1/workspaces/([^/]+)/assignToCapacity$') {
         $cloud.Workspaces[$Matches[1]].CapacityId = $Body.capacityId
