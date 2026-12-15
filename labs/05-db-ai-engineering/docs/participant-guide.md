@@ -51,20 +51,21 @@ Use the **lab account** shown on your lab dashboard (user name and password), no
    **Lab 05 Cosmos DB endpoint**. Set `PG_USER` to your lab account.
 
 Your lab account can read the three Lab 05 resources in Azure and query their data. It cannot change
-them, and it cannot see other participants' Azure resources.
+them. Database Hub needs Reader on the whole Azure subscription to show Azure SQL, so you can also see
+the other resources in that subscription, read-only, but not their data.
 
 ## Step 1. Monitor: find the database under pressure (15 minutes)
 
 1. In Database Hub, open **Estate** and find the lab's Azure SQL database, PostgreSQL server and
-   Cosmos DB account. They are in the resource group shown on your dashboard as **Lab 05 resource group**.
+   Cosmos DB account. They are in the resource group shown on your dashboard as **Lab 05 resource group**;
+   ignore resources in other resource groups.
 2. Open **Performance**. Which resource shows sustained CPU, or request units (RU) near their limit?
    Note the time window.
 
-   Database Hub documents Reader on the whole Azure subscription for its performance views. This
-   bootcamp gives you Reader on the Lab 05 resource group only, so a performance view can stay
-   empty. Then use the Azure portal instead: search for the **Lab 05 resource group**, open each
-   resource and select **Monitoring > Metrics**. Compare **CPU percentage** (SQL database and
-   PostgreSQL server) and **Normalized RU Consumption** (Cosmos DB) over the last hour.
+   If a resource is missing or its chart stays empty, use the Azure portal instead: search for the
+   **Lab 05 resource group**, open each resource and select **Monitoring > Metrics**. Compare **CPU
+   percentage** (SQL database and PostgreSQL server) and **Normalized RU Consumption** (Cosmos DB)
+   over the last hour.
 3. Ask the same question in the terminal with the Database Hub plugin for Copilot CLI:
 
    ```powershell

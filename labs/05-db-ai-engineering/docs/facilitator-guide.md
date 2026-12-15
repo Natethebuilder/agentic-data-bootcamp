@@ -46,9 +46,10 @@ Database Hub itself needs no Fabric capacity and no extra licence.
   support Database Hub performance monitoring
   ([list](https://learn.microsoft.com/fabric/database/hub/add-sql#regional-availability-and-data-handling)).
 - Quota for 2 Standard Ddsv5 vCores (PostgreSQL) and 2 serverless Gen5 vCores (Azure SQL).
-- Participants get **Reader on the Lab 05 resource group only**, never on the subscription: other
-  participants' resources share that subscription. Database Hub documents subscription Reader for its
-  performance views, so the participant guide falls back to Azure Monitor metrics in the portal.
+- Participants get **Reader on the Lab 05 resource group and on its subscription**: Database Hub shows
+  Azure SQL performance data only to Reader on the subscription
+  ([ADR 0004](../../../docs/adr/0004-lab05-subscription-reader-for-database-hub.md)). They can see, read-only, the
+  other resources in that subscription, including other participants' lab resources, but not their data.
 - The databases accept Microsoft Entra sign-ins from any IPv4 address. See [Networking](#6-networking).
 
 ### Tools on the organizer machine (optional steps only)
@@ -155,6 +156,15 @@ Database Hub and its performance monitoring are free.
 
 The Lab 05 resource group is not a participant scope. Delete it when the bootcamp is over, unless the
 console removes it with the subscription: `az group delete --name <Lab 05 resource group>`.
+Also remove the participants' Reader on the Lab 05 subscription. This command removes only the Reader
+the console deployment marked for Database Hub:
+
+```powershell
+$ids = az role assignment list --scope "/subscriptions/<subscription>" --role Reader `
+    --query "[?description=='Agentic Data Bootcamp participant: Database Hub view of the Lab 05 subscription'].id" -o tsv
+if ($ids) { az role assignment delete --ids $ids }
+```
+
 `sql/facilitator/99-cleanup.sql` removes only the lab schema from a database you keep.
 
 ## 6. Networking
@@ -181,8 +191,8 @@ Entra token. No IP list has to be maintained.
 | You can no longer sign in to Azure SQL | A console deployment run made the console's identity the SQL administrator again. Run `use-console-environment.ps1 -GrantMeAccess` again. |
 | `server closed the connection unexpectedly` (PostgreSQL) | The server is stopped, or your network blocks port 5432. |
 | A participant's PostgreSQL or SQL sign-in fails | Their login is created by the console deployment: rerun it if they joined after it ran. |
-| Database Hub shows nothing | Check the Lab 05 Reader role, the Fabric licence and the tenant setting, and wait 15 minutes after granting. |
-| SQL Performance page is empty | Expected with resource-group Reader: participants use the portal metrics. For your own check, keep the workload running. |
+| Database Hub shows nothing | Check the participant's Lab 05 Reader roles, the Fabric licence and the tenant setting, and wait 15 minutes after granting. |
+| Database Hub shows PostgreSQL and Cosmos DB, but not Azure SQL | The participant has no Reader on the Lab 05 subscription: the deployment log warns `Participants may not see Azure SQL in Database Hub`. Rerun the console deployment, then wait 15 minutes. The Performance page also needs the workload running. |
 | `Continuous access evaluation ... InteractionRequired` from the Azure CLI | Your sign-in is stale. Run `az login --tenant <tenant-id>` again. |
 
 ## 8. What has been tested

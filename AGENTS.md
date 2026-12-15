@@ -21,7 +21,8 @@ assist a participant inside a lab folder (`labs/*`), follow that lab's own instr
   parameter blocks exactly as documented, use only `lab-defaults.json` keys from the published schema,
   never sign in or switch subscriptions in a hook, and run `Invoke-Pester ./tests` after any change.
 - **Least privilege.** Participants get Contributor in their own Fabric workspace, Reader on their own
-  resource group (and on the shared Lab 05 group) and resource-scoped data-plane roles. Never grant
+  resource group (and on the shared Lab 05 group, plus the marked Reader on the Lab 05 subscription
+  that Database Hub needs: ADR 0004) and resource-scoped data-plane roles. Never grant
   them Owner or Contributor in Azure or capacity administration; the hooks fail if they keep more.
   The hooks remove every other direct role a participant holds in the event subscription, so a new
   participant Azure role must also be added to `Test-LabParticipantAssignmentAllowed` in

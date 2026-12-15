@@ -13,7 +13,7 @@ check that you can reach it.
 | For | What you have | Your access |
 |---|---|---|
 | Labs 02, 03 and 04 | Your own Fabric workspace on your own F2 capacity | Contributor in the workspace |
-| Lab 05 | Shared Azure SQL, PostgreSQL and Cosmos DB databases with a slow workload | Read-only |
+| Lab 05 | Shared Azure SQL, PostgreSQL and Cosmos DB databases with a slow workload | Read-only, and Reader on the subscription that holds them, for Database Hub |
 | Lab 06 | Your own Cosmos DB account and Foundry model endpoints | Read and write your own data |
 | Every lab | Your lab account (Microsoft 365 E5, including Power BI Pro) | Reader on your own Azure resource group |
 
@@ -43,8 +43,8 @@ The values the labs ask for are on your dashboard:
   the Student ZIP or clone the repository. Each lab is a folder under `labs/`.
 * Open your **Fabric workspace URL** in a private browser window and sign in with your lab account.
   The workspace may be empty or hold items from labs you already did.
-* Optional: in a terminal, run `az login --use-device-code` (open https://microsoft.com/devicelogin in a private browser window, enter the code and sign in with your lab account). You see one subscription, with read-only access to your own
-  resource group.
+* Optional: in a terminal, run `az login --use-device-code` (open https://microsoft.com/devicelogin in a private browser window, enter the code and sign in with your lab account). You have read-only access to your own
+  resource group and, for Lab 05's Database Hub, to the subscription that holds the Lab 05 databases.
 
 ## Success criteria
 

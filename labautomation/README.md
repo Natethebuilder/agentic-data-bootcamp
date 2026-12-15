@@ -33,7 +33,7 @@ PowerShell, a minimal PostgreSQL client built on .NET sockets, and the Cosmos DB
 | 02 Agentic AI for analysts | The participant's F2 and Fabric workspace | `deploy-lab.ps1` |
 | 03 Zava lakehouse | The same F2 and workspace | `deploy-lab.ps1` |
 | 04 Sales pipeline with dbt and Airflow | The same F2 and workspace; the workspace identity for its optional Airflow step | `deploy-lab.ps1` |
-| 05 AI-assisted database engineering | The shared Lab 05 databases (read-only) | `global-event-deploy.ps1`: databases, data, monitoring and logins |
+| 05 AI-assisted database engineering | The shared Lab 05 databases (read-only) and Database Hub | `global-event-deploy.ps1`: databases, data, monitoring, logins and Database Hub access |
 | 06 Cosmos DB agentic AI | The participant's own Cosmos DB and Foundry accounts | `deploy-lab.ps1` |
 
 Each participant gets **one** F2 capacity and **one** empty Fabric workspace on it, never a shared
@@ -45,13 +45,13 @@ does not collide.
 ```mermaid
 flowchart TD
     C[Console: participant resource group<br/>platform grants Owner + subscription Reader] --> G
-    G["global-event-deploy.ps1 (once per event)<br/>Lab 05: SQL, PostgreSQL, Cosmos DB, data and logins<br/>PostgreSQL stopped"] --> S
+    G["global-event-deploy.ps1 (once per event)<br/>Lab 05: SQL, PostgreSQL, Cosmos DB, data and logins<br/>participants: Reader on the Lab 05 subscription<br/>PostgreSQL stopped"] --> S
     S["shared-deploy-lab.ps1 (once per subscription)<br/>providers + Fabric quota pre-flight"] --> D
     D["deploy-lab.ps1 (once per participant)"] --> F[F2 capacity, admin: platform identity only]
     D --> W[Fabric workspace: participant = Contributor]
     D --> I[Workspace identity = Contributor<br/>for Lab 04's Airflow connection]
     D --> L6[Lab 06: Cosmos DB serverless + Foundry]
-    D --> R[Participant: Reader on own group only<br/>platform Owner and subscription Reader removed]
+    D --> R[Participant: Reader on own group<br/>platform Owner and unmarked subscription Reader removed]
     D --> P[Capacity paused]
     D --> H[Dashboard entries]
 ```
@@ -119,7 +119,10 @@ above 5 and its parameter block is unchanged; a failure stops the whole deployme
   so there is no organizer account or group to configure. The endpoints accept connections from any
   IPv4 address, so the console runner and self-guided participants connect without IP lists; every
   sign-in still needs a Microsoft Entra token.
-- Every participant: Reader on this resource group only, and Cosmos DB Built-in Data Reader.
+- Every participant: Reader on this resource group, Cosmos DB Built-in Data Reader and Reader on this
+  subscription, which Database Hub needs to show Azure SQL
+  ([ADR 0004](../docs/adr/0004-lab05-subscription-reader-for-database-hub.md)). If that last grant
+  fails, the hook logs a warning and the deployment continues: rerun it to retry.
 - Then, signed in as the deploying identity, what the lab's facilitator used to do before an event:
   - Azure SQL Database: 300,000 orders, Database Hub performance monitoring, the read-only role
     `lab_participant` and a database user for every participant, created from their object ID;
@@ -149,6 +152,7 @@ problems as warnings: each participant hook re-checks and fails only its own lab
 | Participant | Own resource group | Azure **Reader** (read-only: lets `az login` find the subscription and shows the capacity state) |
 | Participant | Own Lab 06 accounts | Cosmos DB Built-in Data Contributor on database `cosmosbc`; Cognitive Services OpenAI User on the Foundry account |
 | Participant | Lab 05 resource group | Azure Reader; Cosmos DB Built-in Data Reader; SQL and PostgreSQL role `lab_participant` (read-only) |
+| Participant | Lab 05 subscription | Azure Reader, marked `Agentic Data Bootcamp participant: Database Hub view of the Lab 05 subscription`, so Database Hub shows Azure SQL |
 | Console service principal | Event subscriptions | Owner (platform guarantee); sole capacity administrator and workspace Admin |
 | Console service principal | Lab 05 databases | SQL and PostgreSQL Entra administrator, Cosmos DB data contributor |
 | Organizers | Event subscriptions | Contributor, to resume and pause the compute on the day |
@@ -160,13 +164,16 @@ portal. The console grants every participant Owner on their resource group and R
 subscription before `deploy-lab.ps1` runs. Every hook then checks each participant's effective roles
 across the event subscription, including roles held through Entra groups and roles inherited from
 management groups, against the table above. It removes the participant's direct assignments that are
-not in the table, anywhere in the subscription (including the console's Owner and subscription
-Reader and any role on another participant's group), and verifies the result. A role it cannot
+not in the table, anywhere in the subscription (including the console's Owner, its unmarked
+subscription Reader and any role on another participant's group), and verifies the result. A role it cannot
 remove, because it comes through a group or from above the subscription, fails the hook before any
 credential is published: remove it at its source and rerun. Don't add organizer accounts as lab
 users, because the hooks would remove their direct roles in the event subscriptions. Read-only
-visibility stays within the participant's own group and the shared Lab 05 group; subscription Reader
-would show every other participant's resources and is not granted.
+visibility covers the participant's own group and the whole Lab 05 subscription, including the other
+participants' resources in it: Database Hub shows Azure SQL only to Reader on the subscription
+([ADR 0004](../docs/adr/0004-lab05-subscription-reader-for-database-hub.md)). Participants still can't
+read anyone's data, because no keys or passwords exist and data access needs the roles above. Let the
+hook grant that Reader: one given to a group of participants fails every later run.
 `Invoke-BootcampLifecycle.ps1 -Action Status` repeats the check without changing anything, for
 example after the console reruns or recreates scopes.
 
@@ -373,6 +380,14 @@ Days on which everything stays paused cost a small fraction of the forecast.
 - **The Lab 05 resource group** is not a participant scope: the global hook creates it in the event's
   lowest-GUID subscription. Delete it yourself if the console does not:
   `az group delete --name rg-agentic-data-lab05-<hash> --subscription <subscription>`.
+- **Participants' Reader on the Lab 05 subscription** stays after their resource groups are deleted.
+  Remove it; the command touches only the Reader the global hook marked:
+
+  ```bash
+  az role assignment list --scope "/subscriptions/<subscription>" --role Reader \
+    --query "[?description=='Agentic Data Bootcamp participant: Database Hub view of the Lab 05 subscription'].id" \
+    -o tsv | xargs -r az role assignment delete --ids
+  ```
 - **Fabric workspaces are not Azure resources and remain.** Deleting a capacity soft-deletes the items
   in its workspaces. A Fabric administrator opens **Govern > Workspaces**, filters on `agentic-data-`
   (the description names each workspace's event and participant), gives themselves the Admin role and
@@ -408,9 +423,10 @@ object ID as the participant: the hook refuses a participant that is also the de
   PostgreSQL and Cosmos DB being available to the console service principal, and on the runner reaching
   the database ports. A failure shows as a warning in the deployment log and is retried by a rerun.
 - If the console re-grants participant roles after the hooks run, participants regain access until the
-  next rerun. `-Action Status` reports any participant holding more than Reader.
-- Lab 05: Database Hub's SQL performance page documents subscription-level Reader, which is not granted
-  (it would expose other participants' resources). The lab falls back to Azure Monitor metrics.
+  next rerun. `-Action Status` reports any participant holding more than the Reader roles above.
+- Lab 05: participants hold Reader on the whole Lab 05 subscription so that Database Hub shows Azure
+  SQL, which also shows them the other resources in that subscription, read-only. A participant whose
+  grant failed sees PostgreSQL and Cosmos DB in Database Hub, but not Azure SQL, until a rerun.
 - Lab 02: the presenter's Rayfin app demo needs Fabric App items (preview) and an F8 or larger demo
   capacity, and publishing the data agent needs Microsoft 365 Copilot licenses. Neither is provisioned;
   both steps are optional in the self-guided lab.

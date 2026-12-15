@@ -12,7 +12,9 @@
       - Azure SQL Database (serverless, pauses itself), Azure Database for PostgreSQL flexible server and
         Azure Cosmos DB for NoSQL, all Microsoft Entra only;
       - the console's deploying identity as SQL and PostgreSQL administrator and Cosmos DB data contributor;
-      - every participant: Reader on this resource group only and Cosmos DB Built-in Data Reader.
+      - every participant: Reader on this resource group and Cosmos DB Built-in Data Reader, plus Reader on
+        this subscription, which Database Hub needs to show Azure SQL (other participants' resources in it
+        become visible, read-only).
     Then, signed in as the deploying identity (lab05-data-helpers.ps1), it does what the lab's facilitator
     did before each event: loads the data, turns on monitoring and gives every participant a read-only
     login on SQL and PostgreSQL. A rerun skips the finished work and adds participants who joined later.
@@ -159,6 +161,14 @@ try {
     if ($participantIds.Count -gt 0) {
         Set-LabParticipantAzureAccess -SubscriptionId $SubscriptionId -ResourceGroupName $resourceGroup `
             -ParticipantId $participantIds -ReaderDescription $LabLab05ReaderDescription
+        try {
+            Set-LabParticipantSubscriptionReader -SubscriptionId $SubscriptionId -ParticipantId $participantIds
+        }
+        catch {
+            # Only Database Hub's Azure SQL view needs it: never block the other labs for it.
+            Write-Warning ("Participants may not see Azure SQL in Database Hub, which needs Reader on subscription " +
+                "${SubscriptionId}: $($_.Exception.Message) Rerun the deployment to retry.")
+        }
     }
     try {
         Initialize-Lab05Data -SubscriptionId $SubscriptionId -ResourceGroupName $resourceGroup -Outputs $outputs `

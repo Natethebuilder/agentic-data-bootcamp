@@ -12,7 +12,8 @@
          keeps its Spark runtime on 2.0, grants the participant the Contributor workspace role and
          provisions the workspace identity (Contributor) that Lab 04's optional Airflow step signs in with;
       3. replaces the platform's Azure grants (Owner on the group, Reader on the subscription) with Reader
-         on this group only, and fails if any other Azure role remains;
+         on this group only, and fails if any other Azure role remains. In the Lab 05 subscription the
+         participant keeps the marked subscription Reader that global-event-deploy.ps1 grants for Database Hub;
       4. pauses the capacity again, unless it was already Active when the hook started (the organizers
          had activated it), so a deployment made days ahead costs no capacity compute;
       5. emits the dashboard entries, only after all of the above succeeded.

@@ -16,9 +16,9 @@ evidence: **monitor → investigate → optimize → verify**.
 ![How the lab works: the participant's journey, the architecture, the three tracks and the facilitator's runbook](docs/lab-walkthrough.png)
 
 To edit the diagram, open [docs/lab-walkthrough.excalidraw](docs/lab-walkthrough.excalidraw) in Excalidraw.
-The diagram shows the lab's original standalone setup (facilitator-created accounts with Temporary
-Access Passes and subscription Reader). In the bootcamp the console creates the accounts, and
-participants get Reader on the Lab 05 resource group only.
+The diagram shows the lab's original standalone setup, with facilitator-created accounts and Temporary
+Access Passes. In the bootcamp the console creates the accounts; as in the original, participants get
+Reader on the subscription that holds the Lab 05 resources.
 
 ## How the lab works
 
@@ -34,7 +34,7 @@ flowchart LR
         COS["Azure Cosmos DB for NoSQL<br/>free tier when available"]
     end
     Workload["Facilitator workload<br/>slow queries on every engine"] --> SQL & PG & COS
-    Hub -- "Reader on the Lab 05 resource group" --> RG
+    Hub -- "Reader on the Lab 05 subscription" --> RG
     Tools -- "Read-only database roles<br/>Microsoft Entra sign-in" --> SQL & PG & COS
 ```
 
@@ -44,8 +44,8 @@ flowchart LR
   against a pre-built tuned container. They compare logical reads, buffers and request units (RU)
   rather than timings, so 40 people on one database don't distort the results.
 - **Microsoft Entra ID only.** No database passwords or account keys exist. Participants get
-  Reader on the Lab 05 resource group (never the subscription, which holds other participants'
-  resources) and read-only database roles.
+  Reader on the Lab 05 subscription, which Database Hub needs to show Azure SQL, and read-only
+  database roles. Reader also shows them the other resources in that subscription, but not their data.
 - **Pay only when it runs.** The console deploys days ahead and leaves PostgreSQL stopped: serverless
   Azure SQL pauses itself and Cosmos DB uses the free tier when it can. Starting PostgreSQL is all the
   lab needs before the session.

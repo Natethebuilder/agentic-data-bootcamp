@@ -27,6 +27,7 @@ $LabRoleIds = @{
 }
 $LabParticipantReaderDescription = 'Agentic Data Bootcamp participant: read-only view of their own lab resources'
 $LabLab05ReaderDescription = 'Agentic Data Bootcamp participant: read-only view of the shared Lab 05 databases'
+$LabDatabaseHubReaderDescription = 'Agentic Data Bootcamp participant: Database Hub view of the Lab 05 subscription'
 
 function Write-LabLog {
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingWriteHost', '',
@@ -714,6 +715,8 @@ function Test-LabParticipantAssignmentAllowed {
     # The allowlist every hook and the lifecycle audit share. Allowed, as direct, unconditional assignments:
     #   Reader on the participant's own group (marked with $LabParticipantReaderDescription);
     #   Reader on the shared Lab 05 group (marked with $LabLab05ReaderDescription);
+    #   Reader on the subscription that holds the Lab 05 group (marked with $LabDatabaseHubReaderDescription),
+    #     which Database Hub needs to show Azure SQL; an unmarked subscription Reader is still removed;
     #   Cognitive Services OpenAI User on a resource inside the participant's own group (Lab 06 Foundry).
     # $OwnGroupScope lists the participant's own groups: those carrying the participant marker, plus the
     # group deploy-lab.ps1 is provisioning.
@@ -729,6 +732,9 @@ function Test-LabParticipantAssignmentAllowed {
     if ($kind -eq 'ResourceGroup' -and $roleId -eq $LabRoleIds.Reader) {
         if ($description -eq $LabParticipantReaderDescription) { return ($scope.TrimEnd('/').ToLowerInvariant() -in $own) }
         if ($description -eq $LabLab05ReaderDescription) { return ($scope -match '/resourceGroups/rg-agentic-data-lab05-[0-9a-f]+$') }
+    }
+    if ($kind -eq 'Subscription' -and $roleId -eq $LabRoleIds.Reader) {
+        return ($description -eq $LabDatabaseHubReaderDescription)
     }
     if ($kind -eq 'Resource' -and $roleId -eq $LabRoleIds.CognitiveServicesOpenAIUser) {
         return ((Get-LabResourceGroupOfScope -Scope $scope) -in $own)
@@ -810,4 +816,33 @@ function Set-LabParticipantAzureAccess {
         }
         if (-not $granted) { throw "Participant $principalId has no Reader role on '$groupScope' after the grant." }
     }
+}
+
+function Set-LabParticipantSubscriptionReader {
+    param(
+        [Parameter(Mandatory)][string]$SubscriptionId,
+        [Parameter(Mandatory)][string[]]$ParticipantId
+    )
+    # Database Hub shows Azure SQL performance data only to Reader on the whole subscription; PostgreSQL and
+    # Cosmos DB need only Reader on the group. The marker keeps this Reader through every hook's allowlist.
+    # Run it after Set-LabParticipantAzureAccess: that removes the platform's unmarked subscription Reader,
+    # which would otherwise block this marked one.
+    $scope = "/subscriptions/$SubscriptionId"
+    foreach ($principalId in $ParticipantId) {
+        for ($attempt = 1; ; $attempt++) {
+            Set-LabRoleAssignment -Scope $scope -RoleId $LabRoleIds.Reader -PrincipalId $principalId -Description $LabDatabaseHubReaderDescription
+            $marked = @(Get-LabRoleAssignmentForPrincipal -Scope $scope -PrincipalId $principalId | Where-Object {
+                    $p = Get-LabValue $_ 'properties'
+                    ([string](Get-LabValue $p 'scope')).TrimEnd('/') -ieq $scope -and
+                    [string](Get-LabValue $p 'principalId') -ieq $principalId -and
+                    ([string](Get-LabValue $p 'roleDefinitionId') -split '/')[-1] -eq $LabRoleIds.Reader -and
+                    [string](Get-LabValue $p 'description') -eq $LabDatabaseHubReaderDescription
+                }).Count -gt 0
+            if ($marked) { break }
+            # A just-removed unmarked Reader can still block the grant (RoleAssignmentExists) for a few seconds.
+            if ($attempt -ge 6) { throw "Participant $principalId has no Reader on subscription $SubscriptionId after the grant." }
+            Start-Sleep -Seconds 10
+        }
+    }
+    Write-LabLog "Database Hub: $(@($ParticipantId).Count) participant(s) have Reader on subscription $SubscriptionId."
 }

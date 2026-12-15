@@ -116,4 +116,20 @@ Describe 'Organizer lifecycle' {
         Get-ChangeCall | Should -BeNullOrEmpty
         Should -Invoke Write-Warning -ParameterFilter { $Message -match 'beyond Reader' }
     }
+
+    It 'accepts the Database Hub Reader on the subscription, but not an unmarked one' {
+        $participant = '00000000-0000-0000-0000-000000000011'
+        $subscription = "/subscriptions/$($script:Sub)"
+        Add-FakeRoleAssignment "$subscription/resourceGroups/rg-p1" 'acdd72a7-3385-48ef-bd42-f606fba81ae7' $participant `
+            'Agentic Data Bootcamp participant: read-only view of their own lab resources' | Out-Null
+        Add-FakeRoleAssignment $subscription 'acdd72a7-3385-48ef-bd42-f606fba81ae7' $participant `
+            'Agentic Data Bootcamp participant: Database Hub view of the Lab 05 subscription' | Out-Null
+
+        Invoke-Lifecycle 'Status' | Out-Null
+        Should -Invoke Write-Warning -Times 0 -Exactly
+
+        $global:FakeCloud.RoleAssignments[-1].properties.description = ''
+        { Invoke-Lifecycle 'Status' } | Should -Throw '*need attention*'
+        Should -Invoke Write-Warning -ParameterFilter { $Message -match 'beyond Reader' }
+    }
 }

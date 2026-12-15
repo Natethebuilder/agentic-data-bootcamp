@@ -8,6 +8,7 @@ BeforeAll {
     $script:Reader = 'acdd72a7-3385-48ef-bd42-f606fba81ae7'
     $script:Owner = '8e3af657-a8ff-443c-a75c-2fe8c4bcb635'
     $script:OpenAiUser = $global:FakeOpenAiUserRoleId
+    $script:HubReader = 'Agentic Data Bootcamp participant: Database Hub view of the Lab 05 subscription'
     $global:FakeContextSubscription = $script:Sub
 
     function Invoke-ParticipantHook([string]$Participant, [string]$ResourceGroup, [string]$Type = 'resourcegroup') {
@@ -337,9 +338,9 @@ Describe 'global-event-deploy.ps1: the shared Lab 05 environment' {
         @($global:FakeCloud.Cosmos.Values)[0].FreeTier | Should -BeFalse
         foreach ($participant in $script:P1, $script:P2) {
             $roles = @(Get-FakeParticipantRole $participant)
-            $roles.Count | Should -Be 1
-            $roles[0].Role | Should -Be $script:Reader
-            $roles[0].Scope | Should -Match '/resourceGroups/rg-agentic-data-lab05-[0-9a-f]{12}$'
+            $roles.Count | Should -Be 2
+            @($roles | Where-Object { $_.Role -eq $script:Reader -and $_.Scope -match '/resourceGroups/rg-agentic-data-lab05-[0-9a-f]{12}$' }).Count | Should -Be 1
+            @($roles | Where-Object { $_.Role -eq $script:Reader -and $_.Scope -eq "/subscriptions/$($script:Sub)" }).Count | Should -Be 1
         }
         $credentials = Get-Credential $output
         $credentials.name | Should -Be @('Lab 05 resource group', 'Lab 05 SQL server', 'Lab 05 SQL database',
@@ -370,9 +371,58 @@ Describe 'global-event-deploy.ps1: the shared Lab 05 environment' {
         Invoke-GlobalHook | Out-Null
 
         $roles = @(Get-FakeParticipantRole $script:P1)
-        $roles.Count | Should -Be 3
+        $roles.Count | Should -Be 4
         @($roles | Where-Object { $_.Role -eq $script:Reader -and $_.Scope -match '/resourceGroups/rg-agentic-data-lab05-' }).Count | Should -Be 1
+        @($roles | Where-Object { $_.Role -eq $script:Reader -and $_.Scope -eq "/subscriptions/$($script:Sub)" }).Count | Should -Be 1
         @($roles | Where-Object { $_.Scope -like "/subscriptions/$($script:Sub)/resourceGroups/rg-p1*" }).Count | Should -Be 2
+    }
+
+    It 'gives each participant a marked Reader on the subscription for Database Hub, in place of the platform''s' {
+        New-FakePlatformLab $script:Sub 'rg-p1' $script:P1
+
+        Invoke-GlobalHook | Out-Null
+
+        foreach ($participant in $script:P1, $script:P2) {
+            $readers = @($global:FakeCloud.RoleAssignments | Where-Object {
+                    $_.properties.principalId -eq $participant -and $_.properties.scope -eq "/subscriptions/$($script:Sub)" })
+            $readers.Count | Should -Be 1
+            ($readers[0].properties.roleDefinitionId -split '/')[-1] | Should -Be $script:Reader
+            $readers[0].properties.description | Should -Be $script:HubReader
+        }
+    }
+
+    It 'keeps the Database Hub Reader when the participant hooks and a rerun follow' {
+        New-FakePlatformLab $script:Sub 'rg-p1' $script:P1
+        Invoke-GlobalHook | Out-Null
+
+        $hubReaders = {
+            @($global:FakeCloud.RoleAssignments | Where-Object {
+                    $_.properties.principalId -eq $script:P1 -and $_.properties.scope -eq "/subscriptions/$($script:Sub)" -and
+                    $_.properties.description -eq $script:HubReader })
+        }
+
+        Invoke-ParticipantHook $script:P1 'rg-p1' | Out-Null
+        @(& $hubReaders).Count | Should -Be 1
+
+        Invoke-GlobalHook | Out-Null
+        @(& $hubReaders).Count | Should -Be 1
+        @($global:FakeCloud.RoleAssignments | Where-Object {
+                $_.properties.principalId -eq $script:P1 -and $_.properties.scope -eq "/subscriptions/$($script:Sub)" }).Count | Should -Be 1
+        Should -Invoke Write-Warning -Times 0 -Exactly
+    }
+
+    It 'still delivers Lab 05, with a warning, when the Database Hub Reader cannot be granted' {
+        Mock Invoke-WebRequest {
+            if ($Method -eq 'PUT' -and "$Uri" -match '/subscriptions/[^/]+/providers/Microsoft\.Authorization/roleAssignments/') {
+                return New-FakeResponse 403 @{ error = @{ code = 'AuthorizationFailed'; message = 'denied' } }
+            }
+            Invoke-FakeRequest -Method $Method -Uri $Uri -Body $Body -ContentType $ContentType
+        }
+        $output = Invoke-GlobalHook
+
+        Should -Invoke Write-Warning -ParameterFilter { $Message -match 'Azure SQL in Database Hub' }
+        (Get-Credential $output).Count | Should -Be 7
+        @($global:FakeCloud.RoleAssignments | Where-Object { $_.properties.scope -eq "/subscriptions/$($script:Sub)" }).Count | Should -Be 0
     }
 
     It 'stops a server that a failed first deployment left running and reports the failure' {

@@ -5,7 +5,8 @@
 
 .DESCRIPTION
     Status    Shows every participant F2 capacity and the Lab 05 PostgreSQL server and SQL database, and
-              audits that participants hold no Azure role beyond Reader on their own resource group.
+              audits that participants hold no Azure role beyond Reader on their own resource group, the
+              Lab 05 resource group and, for Database Hub, the Lab 05 subscription.
     Activate  Resumes paused participant F2 capacities and starts the stopped Lab 05 PostgreSQL server.
     Pause     Pauses active participant F2 capacities and stops the running Lab 05 PostgreSQL server.
 
@@ -215,12 +216,12 @@ if ($Action -eq 'Status' -and $Scope -ne 'Lab05') {
         }
     }
     if (@($violations).Count -gt 0) {
-        Write-Warning 'Participants hold Azure roles beyond Reader on their own resource group. Rerun the console deployment for those labs, or remove the roles:'
+        Write-Warning 'Participants hold Azure roles beyond Reader on their own resource group, the Lab 05 group and the Lab 05 subscription. Rerun the console deployment for those labs, or remove the roles:'
         $violations | Format-Table -AutoSize | Out-String | Write-Warning
         $failures++
     }
     else {
-        Write-Information 'Participant Azure access: Reader on their own resource group only.' -InformationAction Continue
+        Write-Information 'Participant Azure access: Reader on their own resource group, the Lab 05 group and the Lab 05 subscription only.' -InformationAction Continue
     }
 }
 

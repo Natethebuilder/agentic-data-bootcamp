@@ -4,6 +4,8 @@
 
 Accepted, November 2026. The Lab 05 administration and preparation, the organizer configuration and
 the organizers' tools are superseded by [ADR 0002](0002-lab05-prepared-by-the-console-identity.md).
+Participants hold Reader on the Lab 05 subscription since
+[ADR 0004](0004-lab05-subscription-reader-for-database-hub.md), so that Database Hub shows Azure SQL.
 
 ## Context
 
