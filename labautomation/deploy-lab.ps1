@@ -156,6 +156,7 @@ $templateParameters = @{
 
 $failure = $null
 $outputs = $null
+$capacity = $null
 $locationUsed = $null
 $workspaceId = $null
 $regionLabel = $null
@@ -286,7 +287,10 @@ catch { $failure = $_ }
 
 if (-not $keepCapacityActive) {
     try {
-        if ($null -ne (Get-LabCapacityState -SubscriptionId $SubscriptionId -ResourceGroupName $labResourceGroup -Name $capacityName)) {
+        # A capacity this run has seen still exists, so Suspend-LabCapacity waits out a brief ARM 404 instead
+        # of the pause being skipped. A run that failed early may have left no capacity to pause.
+        if ($null -ne $capacity -or $null -ne $capacityStateBefore -or
+            $null -ne (Get-LabCapacityState -SubscriptionId $SubscriptionId -ResourceGroupName $labResourceGroup -Name $capacityName)) {
             Suspend-LabCapacity -SubscriptionId $SubscriptionId -ResourceGroupName $labResourceGroup -Name $capacityName | Out-Null
             Write-LabLog "Capacity '$capacityName' is paused until the organizers activate it."
         }

@@ -31,6 +31,7 @@ function New-FakeCloud {
         Lab05Data           = [System.Collections.Generic.List[hashtable]]::new()
         FabricListDelay     = 0
         CapacityMisses      = 0
+        CapacityActionMisses = 0
         ExtraFabricCapacities = [System.Collections.Generic.List[hashtable]]::new()
         StatesAtDeploy      = [System.Collections.Generic.List[string]]::new()
         # MicroHack lab subscriptions are Microsoft-internal.
@@ -212,7 +213,9 @@ function Invoke-FakeArm([string]$Method, [string]$Path, [hashtable]$Query, $Body
         $action = $Matches[3]
         $capacity = $cloud.Capacities[$Matches[1]]
         # CapacityMisses: how many more reads of an existing capacity return 404, as ARM briefly can after a deployment.
+        # CapacityActionMisses: the same for suspend and resume requests.
         if ($capacity -and -not $action -and $cloud.CapacityMisses -gt 0) { $cloud.CapacityMisses--; $capacity = $null }
+        if ($capacity -and $action -and $cloud.CapacityActionMisses -gt 0) { $cloud.CapacityActionMisses--; $capacity = $null }
         if (-not $capacity) { return New-FakeResponse 404 @{ error = @{ code = 'ResourceNotFound' } } }
         if ($action -eq 'suspend') { $capacity.State = 'Paused'; return New-FakeResponse 202 }
         if ($action -eq 'resume') { $capacity.State = 'Active'; return New-FakeResponse 202 }
