@@ -44,3 +44,7 @@ through its steps in order:
 * `verify_marts.sql` shows 10 orders and 6423.00 sales, and order 1002 as quantity 1 at 1200.00.
 * Optional: the `Sales` model returns 6423.00 and 10 orders; one Airflow-scheduled Build succeeded
   and the Airflow environment is **Stopped** again.
+
+---
+
+**Next challenge:** [Lab 05 - Database AI engineering](challenge-05.md)
