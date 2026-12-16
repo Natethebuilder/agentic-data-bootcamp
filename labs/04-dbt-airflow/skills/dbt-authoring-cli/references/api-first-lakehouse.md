@@ -8,7 +8,70 @@ For the complete documented field/adapter matrix and additional Learn guidance
 on Azure DevOps, pipeline activity, Variable Library, full logs and pricing,
 read [microsoft-learn-reference.md](microsoft-learn-reference.md).
 
+## Fresh participant rehearsal: 2026-12-16
+
+The challenge route was replayed in a clean Contributor workspace on an active
+F2. One schema shortcut (`Tables/source` targeting the shared source's
+`Tables/dbo`) exposed the three tables. OneLake discovery worked before SQL
+metadata appeared; a supported SQL endpoint `refreshMetadata` with
+`recreateTables=false` resolved that gap without a Spark preview or data copy.
+
+The complete nine-file project and Lakehouse profile were uploaded and read
+back through the definition APIs. The dedicated execute route accepted this
+Contributor's request, and the actual job **Completed** with six successful
+models and six passing tests. This observed permission result does not override
+the dedicated API documentation's Member requirement or justify role elevation.
+Logs reported Core **1.11.8** / fabricspark **1.12.2**. Job start-to-end was
+approximately **7m45s**; internal dbt time was **256.19 seconds**.
+SQL confirmed staging/mart counts **5/5/10**, no orphan facts and sales
+**6423.00**, with product price joined into the fact.
+
+Direct Lake on OneLake creation also passed live, using the documented
+semantic-model `creationPayload.oneLakeTables` API over the physical mart
+paths. The generated full TMSL definition was preserved when adding two
+relationships and Total Sales. Refresh completed, and authenticated DAX
+matched SQL overall (**6423**, **10** orders), for customer 1 (**253**, **2**
+orders), and product 102 (**4800**).
+
+Semantic creation and refresh returned regional Power BI operation URLs.
+The accepted operations were recovered using their canonical Fabric/Power BI
+operation/history URLs, without duplicate submission. Validate destinations
+before sending tokens; do not broaden a credential-host allowlist blindly.
+
+The provisioned Spark session reported an **8-core driver and one 8-core
+executor**, unchanged. Threads 1 did not shrink it. No capacity throttling was
+observed, which is not a guarantee for subsequent runs or Airflow overlap.
+Airflow remained blocked at preflight: the fresh environment had no prepared
+item, verified connection attachment or established workspace-identity source
+authorization. A follow-up Microsoft Learn/API check did create and read back
+a code-first workspace-identity DataBuildToolJob connection as the participant;
+see [API preparation and permission boundaries](lakehouse-airflow.md#api-preparation-and-permission-boundaries).
+Workspace role enumeration still returned `InsufficientWorkspaceRole`, and
+granting workspace access requires Member or Admin. No Airflow compute was
+started. This is **not** a completed scheduled-run or measured 50-minute rehearsal.
+
+References: [SQL metadata refresh](https://learn.microsoft.com/en-us/rest/api/fabric/sqlendpoint/items/refresh-sql-endpoint-metadata),
+[semantic-model OneLake creation](https://learn.microsoft.com/en-us/rest/api/fabric/semanticmodel/items/create-semantic-model).
+
+### Subsequent isolated trial
+
+An explicitly requested new workspace on an existing FTL64 trial gave the
+participant Admin without altering the F2 workspace. The same source shortcut,
+nine-file deployment, six models/tests and Direct Lake/DAX checks passed.
+The native build took about 5m43s service time (165.68s internal dbt time).
+Its enclosing Spark session later ended with `LIVY_JOB_TIMED_OUT`; distinguish
+that cleanup result from successful dbt artifacts and persisted SQL outputs.
+
+Airflow item creation, stop-to-Stopped and managed DAG upload/readback were
+verified. Connection attachment, runtime import and a scheduled build were
+not. Environment-settings GET returned HTTP 500 even with Admin. See the
+[trial evidence and permission boundaries](lakehouse-airflow.md#isolated-trial-rehearsal).
+
 ## What can replace the browser?
+
+This table records the earlier rehearsal audit. For the later successful
+Direct Lake API/DAX route and fresh participant timing, see the dated section
+above; earlier failures remain historical evidence, not current failures.
 
 | Browser operation | API / non-browser equivalent | Evidence and boundary |
 |---|---|---|

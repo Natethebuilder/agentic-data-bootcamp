@@ -1,63 +1,38 @@
-# ❄️ Challenge 0 – Get your codespace ready
+# Challenge 0 - Get ready (pre-work)
 
-**Goal:** Let GitHub Copilot install, sign in and configure everything you need in your codespace, using the prompt from the Foundations lab.
+**Before the 50-minute workshop.** Open this lab in your Codespace and use Copilot Agent mode or Copilot CLI.
 
-**Time:** ~15 minutes
+## Why
 
----
+Copilot needs working tools and your lab identity. A successful Azure login alone does not prove access to Fabric data.
 
-## Steps
+## Prompt
 
-### 1. Open your codespace
-1. Go to **https://github.com/codespaces** and open (or resume) your bootcamp codespace.
-2. Select **File → Open Folder…**, enter `/workspaces/agentic-data-bootcamp/labs/04-dbt-airflow/` and select **OK**.
-
-### 2. Start Copilot
-Open a terminal (**Terminal → New Terminal**) and run:
-
-```bash
-copilot
-```
-
-First time? Type `/login` and sign in with your **bootcamp GitHub account**.
-
-> 💡 Prefer VS Code? Open **Copilot Chat** (`Ctrl+Alt+I`) and switch to **Agent** mode. Everything in this lab works there too.
-
-### 3. Have your lab account ready
-You need your **Entra ID Username** and **Entra ID TAP** from the MicroHack console (Credentials tab). Keep your **InPrivate/Incognito** window open for the device-code sign-ins.
-
-### 4. Run the Foundations prompt
-Paste the codespace version of the Foundations prompt:
-
-👉 **[Foundations – Challenge 4 prompt](../../01-foundations/ChallengesCodespaces/challenge-4-install-everything-in-codespace.md#-the-prompt-adjusted-for-github-codespaces)**
-
-Approve the commands Copilot wants to run. When it shows a **device code**:
-1. Open **https://microsoft.com/devicelogin** in your InPrivate window.
-2. Enter the code.
-3. Sign in with your **Entra ID Username + TAP** – *not* your work account.
-
-### 5. Check you're connected to the right workspace
+Start with the [Foundations Codespaces prompt](../../01-foundations/ChallengesCodespaces/challenge-4-install-everything-in-codespace.md#-the-prompt-adjusted-for-github-codespaces), adding this override:
 
 ```text
-Using the Fabric CLI, show me which account I'm signed in with and list the Fabric
-workspaces I can access. Tell me which one is my lab workspace and what my role is
-in it. Also show me the items that already exist in that workspace.
-Do not create, change or delete anything.
+For Lab 04, inspect and reuse Git, Azure CLI, a JSON tool and my Copilot client.
+Keep command approval on. Skip other clients, Rayfin, and local dbt/Spark/Airflow:
+compute runs in Fabric. Use Microsoft Learn MCP if exposed, otherwise official docs.
+Authenticate with az login --use-device-code --allow-no-subscriptions.
+Never put my TAP or tokens in commands/files; I enter the TAP on Microsoft's page.
+Don't sign out another user or change subscriptions, roles or workspace settings.
+
+Verify my account and tenant. List Fabric workspaces using az rest with
+--resource https://api.fabric.microsoft.com, following pagination.
+Resolve my workspace starting agentic-data-labuser- and the shared DBTSource.
+Show actual names, IDs, my role and existing items; don't guess the suffix.
+If ambiguous, ask. Treat DBTSource as read-only. Make no Fabric changes yet.
 ```
 
----
+Complete device sign-in in a private browser with your **lab account**.
 
-## ✅ Done when
-- [ ] Copilot's final status table shows no open errors
-- [ ] `az` and `fab` are signed in with your **lab account**
-- [ ] Microsoft Learn MCP is listed as available
-- [ ] Copilot can see your lab workspace and you are **Contributor** (or higher)
+## See that it worked
 
-## 🆘 Stuck?
-- Device code fails → use the InPrivate window and your Entra ID Username + TAP.
-- MCP servers missing → **Developer: Reload Window** (`Ctrl+Shift+P`), or restart `copilot`, and ask it to check again.
-- Wrong account signed in → ask Copilot: *"Sign me out of az and fab, then sign me in again with a device code."*
+- The account is yours; your participant workspace and **DBTSource** are both accessible.
+- Your workspace role is **Contributor** and its capacity is available.
+- Copilot records the actual workspace IDs for later prompts.
 
----
+Missing source/workspace access? Ask the organizer; don't create replacements. For `AADSTS130507`, ask them to check the TAP and repeat browser sign-in when advised. Restarting capacity does not fix authentication.
 
-**Next challenge:** [Challenge 1 - Teach Copilot dbt](challenge-1-dbt-skills.md)
+**Next:** [Challenge 1](challenge-1-dbt-skills.md)

@@ -1,42 +1,57 @@
-# ❄️ Lab 04 – dbt & Airflow on Microsoft Fabric (challenge edition)
+# Lab 04 - Copilot, dbt and Airflow on Fabric
 
-In this lab **GitHub Copilot is your data engineer**. You tell it what you want, check what it does, and verify the results. You'll go from three source tables to a tested star schema, a semantic model and a scheduled pipeline.
+**50-minute hands-on workshop.** Ask Copilot to build, inspect its work, and verify real results.
 
+```text
+DBTSource dbo -- one schema shortcut --> your Lakehouse source schema
+  --> dbt staging --> dimensions + sales fact --> Direct Lake semantic model
+                           ^
+                 Airflow schedules native dbt
 ```
-DBTSource (customers, products, orders)
-   └─shortcuts─► dbt_lab_lakehouse ──dbt──► stg_* ──dbt──► dim_customer, dim_product, fct_sales ──► semantic model
-                                                         ▲
-                                              Airflow schedules the dbt job
-```
 
-## Challenges
+Inspired by Microsoft's [90-minute dbt HOL](https://github.com/microsoft/dbt-fabric-hol/blob/main/hands-on-lab-instructions.md). This version uses **Copilot + Lakehouse Delta tables + Airflow**, not its prepared Warehouse project. Do not copy its Warehouse adapter or `jaffle_shop_*` schemas.
 
-| # | Challenge | What you build | Time |
+## Your route
+
+| # | Challenge | Budget | Clock |
 |---|---|---|---|
-| 0 | [Get your codespace ready](challenge-0-foundation-setup.md) | Tools, sign-in, MCP servers | 15 min |
-| 1 | [Teach Copilot dbt](challenge-1-dbt-skills.md) | dbt skills (reuse, create or Learn MCP) | 10 min |
-| 2 | [Lakehouse + shortcuts](challenge-2-lakehouse-and-shortcuts.md) | `dbt_lab_lakehouse` with shortcuts to `customers`, `products`, `orders` | 10 min |
-| 3 | [Build the dbt pipeline](challenge-3-dbt-pipeline.md) | dbt job → read sources → staging → star schema + id tests | 40 min |
-| 4 | [Semantic model](challenge-4-semantic-model.md) | Direct Lake semantic model on the star schema | 15 min |
-| 5 | [Schedule with Airflow](challenge-5-airflow-schedule.md) | Airflow job that runs your dbt job | 20 min |
+| 0 | [Tools and sign-in](challenge-0-foundation-setup.md) | Pre-work | Before the timer |
+| 1 | [Reuse the dbt skills](challenge-1-dbt-skills.md) | 3 min | 0–3 |
+| 2 | [Lakehouse + one schema shortcut](challenge-2-lakehouse-and-shortcuts.md) | 7 min | 3–10 |
+| 3 | [Build and test the star schema](challenge-3-dbt-pipeline.md) | 18 min | 10–28 |
+| 4 | [Direct Lake semantic model](challenge-4-semantic-model.md) | 7 min | 28–35 |
+| 5 | [One scheduled Airflow build + shutdown](challenge-5-airflow-schedule.md) | 15 min | 35–50 |
 
-## Before you start
-- You finished the **Foundations** challenges: you have your **Entra ID Username + TAP**, joined the GitHub org and have a codespace.
-- Your Fabric workspace and F2 capacity are ready (see the MicroHack console). You are a workspace **Contributor**.
-- Your organizers have your capacity switched on.
+Two builds total: **one full interactive dbt build and one Airflow-triggered build**. No separate compile/staging runs. Review SQL or draft the DAG during startup waits.
 
-## House rules for working with Copilot
-1. **Read before you approve.** Copilot shows the commands it wants to run – check them.
-2. **Verify, don't trust.** A job that was *submitted* is not a job that *succeeded*. Always ask Copilot to prove the result.
-3. **One Spark workload at a time.** Your F2 is small. Stop notebook sessions before running dbt.
-4. **Only touch your own items.** Don't change workspace settings, capacities or other people's work.
-5. **Stuck?** Ask Copilot *"What went wrong and what are my options?"* before trying something new.
+[Optional extensions](optional-extras.md) are outside the 50 minutes. The timetable is a target, **not a completed end-to-end timing claim**.
 
-## Item names used in this lab
+## Before the timer
 
-| Item | Name |
-|---|---|
-| Your lakehouse | `dbt_lab_lakehouse` |
-| dbt job | `dbt_lab_job` |
-| Semantic model | `dbt_lab_model` |
-| Airflow job | `dbt_lab_airflow` |
+- Finish Challenge 0, including browser sign-in. Enter TAPs only on Microsoft's page; organizers ensure validity throughout the workshop.
+- Organizers provide your workspace, an active dedicated **F2**, prepared `dbt_lab_job`, and read access to **DBTSource** (5 customers, 5 products, 10 orders).
+- They also prepare **Stopped** `dbt_lab_airflow` with an attached, authorized workspace-identity connection. See the [handover](challenge-5-airflow-schedule.md#organizer-preparation-before-the-timer).
+- Organizers rehearse the actual F2 route, especially Airflow cold start + build + shutdown. Missing prerequisites are not participant provisioning exercises.
+
+## Know your workspaces
+
+**Your agentic-data-labuser workspace** starts `agentic-data-labuser-` plus a discovered suffix. Create all lab items here as Contributor; never guess IDs or use My workspace.
+
+**DBTSource** is shared and **read-only**. Missing or ambiguous access? Ask the organizer, don't load substitute data.
+
+Items you use: `dbt_lab_lakehouse`, `dbt_lab_job`, `dbt_lab_model`, `dbt_lab_airflow`.
+
+## Work safely on your F2
+
+- **Sequence compute:** dbt → model refresh → Airflow. Stop only your own idle Spark sessions; closing tabs doesn't stop them. Airflow + the dbt build it triggers is the necessary overlap.
+- **Keep dbt small:** threads 1, fail fast on, full refresh off, native scheduling off. Threads do not control Spark cluster size. Keep the provisioned pool/settings.
+- **Submit once:** save the run ID; poll no faster than 30 seconds or longer `Retry-After`. A timeout/queued run is not permission to submit again.
+- **Throttled?** Distinguish REST quota `429` from capacity/Spark errors. Back off read/status calls 30/60/120 seconds when no Retry-After exists, then report. Stop new compute submissions and ask the organizer; don't blindly retry writes.
+- **Don't change infrastructure:** no resizing, pause/resume, role grants or pool changes. Smoothed usage can persist after a job ends; there is no guaranteed cooldown.
+- **Always clean up Airflow:** paused DAG, terminal remote dbt run, environment verified Stopped—even after failure.
+
+## Prove each step
+
+Keep IDs and results in the conversation, never secrets. Inspect existing items before reusing them; never overwrite conflicts. A submitted job is not a successful job, and a saved model/DAG is not a working one. Record exact failures and incomplete checks honestly.
+
+Each challenge gives you **why → prompt → success check**. Make a prediction before looking at the result.

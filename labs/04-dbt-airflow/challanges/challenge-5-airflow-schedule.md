@@ -1,101 +1,92 @@
-# ❄️ Challenge 5 – Schedule your pipeline with Airflow
+# Challenge 5 - Schedule with Airflow, then switch it off
 
-**Goal:** Create an **Apache Airflow Job** in Fabric that runs your dbt job on a schedule, see one scheduled run succeed, then switch everything off.
+**15 minutes · workshop clock 35–50**
 
-**Time:** ~20 minutes
+## Why
 
----
+Airflow orchestrates the **existing native dbt job**. You will prove one scheduled build—not just save a DAG—and stop the environment afterwards.
 
-## ⚠️ Read this first – cost on an F2
-- An Airflow **starter pool** is billed at about **10 CUs while it runs** – five times your F2's 2 CUs.
-- Creating the Airflow job may **start compute automatically**. Check its state right away.
-- Run nothing else on your capacity during this challenge, and **stop the environment as soon as the run is done**.
-- If your facilitator asks you to skip this challenge, skip it.
+## Organizer preparation (before the timer)
 
----
+Participants keep their provisioned **Contributor** role. **Member/Admin** is needed for permission setup, not as a participant workaround; workspace ownership alone does not satisfy the prerequisites or prove a scheduled run works.
 
-## Steps
+Prepare **dbt_lab_airflow**, leave it **Stopped**, and make a workspace-identity Fabric connection available to the participant with **Allow Code-First Artifacts** enabled at creation. Verify that identity can execute dbt **and read DBTSource**, including any required tenant API setting. Supply the connection name and GUID. Keep Fabric Connections on, Git sync off and native dbt scheduling off. The participant attaches the connection below unless already attached.
 
-### 1. Plan it with Copilot
+Rehearse cold start + build + shutdown within 15 minutes on the actual F2. These are prerequisites, not participant permission-administration tasks.
 
-```text
-I want to schedule my native Fabric dbt job dbt_lab_job with an Apache Airflow Job in Fabric.
-Use Microsoft Learn MCP to check the current documentation for:
-- creating an Apache Airflow Job and its starter pool (cost and auto-pause),
-- connecting Airflow to Fabric with the workspace identity
-  (Fabric connection with "Allow Code-First Artifacts"),
-- the operator to run a Fabric item from a DAG (apache-airflow-providers-microsoft-fabric).
-Give me a step-by-step plan and the cost risks. Don't create anything yet.
-```
+Item/connection creation can be automated; granting workspace access needs **Member or Admin**. See the [API preparation notes](../skills/dbt-authoring-cli/references/lakehouse-airflow.md#api-preparation-and-permission-boundaries).
 
-### 2. Create the Airflow job
+## 1. Attach the connection in Fabric
 
-```text
-Create an Apache Airflow Job called dbt_lab_airflow in my lab workspace with the starter pool.
-Immediately after creation, check the environment state. If it started automatically,
-stop it and wait until it shows Stopped. Show me the state.
-```
+This browser step makes the prepared connection available to the DAG; creating a connection alone is not enough.
 
-### 3. Connect Airflow to Fabric (portal)
-The workspace identity already exists (your organizers created it).
-1. Open `dbt_lab_airflow` → **Settings** → enable **Fabric Connections**. Keep Git sync off.
-2. **Connections** → **+** → create a **Fabric dbt Job** connection with **Workspace identity** and enable **Allow Code-First Artifacts**.
-3. Write down the connection **ID (GUID)** – not the display name.
+1. Open your **agentic-data-labuser** workspace—not **DBTSource**—and open **dbt_lab_airflow**. Keep the environment **Stopped**.
+2. Open the item's **Connections** panel. Under **All available connections**, find the name supplied by the organizer and select **+** beside it. If already attached, do not add another connection.
+3. Confirm the connection is added to this Airflow item, not merely available. Give Copilot its **connection GUID**, not its name.
+4. In the item settings, confirm **Fabric Connections** is enabled and **Git sync** is off. If these settings are wrong, the connection is missing, or **+** fails, ask the organizer to fix preparation before starting compute.
 
-> Connection refused or identity missing? Ask your facilitator. Don't change workspace or tenant settings.
+**Check:** the connection is attached and the environment is still **Stopped**. Follow Microsoft's [connection setup guide](https://learn.microsoft.com/en-us/fabric/data-factory/apache-airflow-jobs-workspace-identity) for the UI, but do **not** use its **Run DAG** step: this challenge requires a scheduled run.
 
-### 4. Write the DAG
+## 2. Ask Copilot to prepare and guide the run
 
 ```text
-Write an Airflow DAG file dags/schedule_dbt_lab.py for dbt_lab_airflow that runs my dbt job
-dbt_lab_job once:
-- use MSFabricRunJobOperator from airflow.providers.microsoft.fabric.operators.run_item,
-- fabric_conn_id = <my connection GUID>, workspace_id = <my workspace GUID>,
-  item_id = <the GUID of dbt_lab_job>, job_type = "DataBuildToolJob",
-- schedule "@once", a start_date in the past (UTC), catchup False, max_active_runs 1,
-- is_paused_upon_creation True, retries 0, wait_for_termination True,
-  a timeout of 25 minutes and check_interval 30 seconds.
-Look up the workspace and dbt job GUIDs yourself with the Fabric CLI.
-Check the operator arguments against the provider version that runs in Fabric.
-Show me the DAG before uploading it to dbt_lab_airflow.
+Use the successful dbt_lab_job and prepared dbt_lab_airflow in my workspace.
+Verify the saved dbt command is unfiltered build, native scheduling off,
+and no dbt/notebook/model-refresh workload remains active.
+Inspect Airflow's pool/state and attached Fabric connection; use its GUID, not name.
+Verify workspace-identity execution and source access. My user access is not proof.
+If preparation or both API and portal monitor/stop routes are missing, stop before compute.
+Don't create identities, grant roles, introduce secrets or change workspace settings.
+If you cannot control the browser, guide me through the browser steps below;
+wait for my confirmations rather than claiming you clicked or verified the UI.
+
+Keep Airflow Stopped while preparing. Write dags/schedule_dbt_lab.py:
+- DAG schedule_dbt_lab, schedule "@once", UTC start_date in the past
+- catchup False, max_active_runs 1, is_paused_upon_creation True, retries 0
+- MSFabricRunJobOperator from airflow.providers.microsoft.fabric.operators.run_item
+- resolved fabric_conn_id, workspace_id, item_id of dbt_lab_job
+- job_type "DataBuildToolJob"; verify against the deployed provider version
+- wait_for_termination True, deferrable False, timeout 1500, check_interval 30
+- execution_timeout 30 minutes, dagrun_timeout 35 minutes
+Show the DAG for review. Upload to the managed dags folder and read it back;
+local files alone do not run. Don't install Airflow locally.
+
+Start the environment. Verify import succeeds and the DAG is paused.
+Check existing history: don't rerun a consumed @once schedule or substitute a manual run.
+Record all current dbt run IDs and UTC time, following pagination.
+Unpause ONCE; don't also trigger manually.
+Monitor the scheduled task and its linked dbt job through terminal results.
+Show the scheduled Airflow run ID, linked dbt run ID, model/test results,
+and before/after run-ID comparison proving exactly one extra build.
+HTTP 202, uploaded code or an imported DAG alone is not success.
+
+Always clean up, including on failure:
+pause the DAG; inspect the remote dbt run (task timeout doesn't cancel it);
+wait for terminal state or use supported cancellation on that owned run.
+Stop this Airflow environment and verify Stopped, no active dbt runs,
+and native scheduling still disabled. Report any cleanup failure explicitly.
 ```
 
-> 💡 **Portal alternative:** in the DAG editor use **Run Fabric Artifact**, select `dbt_lab_job`, then set the schedule and safety settings above.
+## 3. Run once in your browser
 
-### 5. Run it once
-1. Start the Airflow environment and check the DAG imports **without errors** and is **paused**.
-2. Note how many runs `dbt_lab_job` has now.
-3. **Unpause** the DAG – don't also click *Trigger DAG*.
-4. Watch the scheduled run:
+Use these steps when Copilot cannot control the UI. Keep Copilot informed at each checkpoint; do not unpause until it has recorded the baseline.
 
-```text
-Monitor the scheduled run of schedule_dbt_lab in dbt_lab_airflow until it's finished.
-Then show me:
-- the Airflow task status and run ID,
-- the linked dbt_lab_job run, its status, and the model and test results,
-- proof that exactly one extra dbt build ran.
-A saved DAG or an HTTP 202 is not proof – I need the finished runs.
-```
+1. After Copilot confirms the DAG is uploaded, **start** the Airflow environment in Fabric. Wait until it is running, then open the **Apache Airflow UI**.
+2. Find **schedule_dbt_lab** in the DAG list. Confirm there are no import errors, it is **Paused**, and it has no previous scheduled run. If missing, broken or already used, leave it paused and give Copilot the error/history; do not trigger it to troubleshoot.
+3. Ask Copilot to record the existing **dbt_lab_job** run IDs and UTC time. Once confirmed, use the DAG's pause/unpause toggle to **unpause once**. Do **not** select **Run DAG / Trigger DAG**.
+4. Open the new DAG run. Confirm its run type is **scheduled**, then open its task and logs. Wait for a terminal result; do not trigger again while waiting. Give Copilot the Airflow run ID, linked dbt run ID and any error. Copilot checks the actual dbt results, not just the Airflow status.
+5. **On success or failure**, pause the DAG. Have Copilot confirm the remote dbt run has ended or cancel that owned run through a supported route. In Fabric, **stop** this Airflow environment and wait for **Stopped**; closing the browser does not stop compute.
 
-### 6. Switch it off 🔌
+**Check:** Copilot compares the before/after dbt run IDs and reports exactly one new build, six successful models and six passing tests. If the run failed, report it as failed—not completed—and still perform cleanup.
 
-```text
-Pause the DAG schedule_dbt_lab, stop the dbt_lab_airflow environment and confirm it shows Stopped.
-Also confirm no dbt_lab_job run is still active. Only touch my own lab items.
-```
+## See that it worked
 
----
+- Airflow shows **one successful scheduled run**, not a manual run.
+- Its linked dbt build passed all six models and six tests.
+- DAG **Paused**, environment **Stopped**, and no dbt build left active.
 
-## ✅ Done when
-- [ ] `dbt_lab_airflow` exists with a working Fabric connection
-- [ ] The DAG imported without errors
-- [ ] One **scheduled** run succeeded and triggered one successful `dbt_lab_job` build
-- [ ] The DAG is paused and the Airflow environment is **Stopped**
+**F2 warning:** documented default Airflow consumption is **10 CUs**, versus F2's 2 CUs; Airflow and its triggered Spark job overlap. Bursting does not guarantee completion. Don't increase nodes or retry throttled runs; follow [F2 safety](README.md#work-safely-on-your-f2). Creation can auto-start compute—check state if organizers are still preparing it.
 
-## 🏆 Bonus
-- Change the schedule to a daily cron at 06:00 UTC (but keep it paused!).
-- Add a second task that refreshes `dbt_lab_model` after the dbt build succeeds.
+**Think:** why doesn't an Airflow task timeout guarantee that remote dbt compute stopped?
 
----
-
-**Lab complete:** [Return to the challenges overview](README.md)
+**Finished?** Try [optional extensions](optional-extras.md) only after verified shutdown. They are outside the 50-minute workshop.

@@ -1,87 +1,50 @@
-# ❄️ Challenge 2 – Create your lakehouse and shortcut the source tables
+# Challenge 2 - Connect the shared source
 
-**Goal:** Create your own lakehouse and add **OneLake shortcuts** to the three source tables in the shared **DBTSource** lakehouse, so dbt can read them without copying data.
+**7 minutes · workshop clock 3–10**
 
-**Time:** ~10 minutes
+## Why
 
----
+One **schema shortcut** exposes shared source tables without copying them. Your dbt models will write their own curated Delta tables later.
 
-## The source data
-
-The **DBTSource** lakehouse contains three tables:
-
-| Table | What it holds |
-|---|---|
-| `customers` | One row per customer |
-| `products` | One row per product |
-| `orders` | One row per order line, referring to a customer and a product |
-
-## Why shortcuts?
-A shortcut is a pointer to data in another lakehouse. Your dbt project reads the source tables **through** the shortcuts – no copies, no extra storage, and everyone works on the same source data.
-
----
-
-## Steps
-
-### 1. Explore the source
+## Prompt
 
 ```text
-Find the lakehouse called DBTSource that I have access to in Microsoft Fabric.
-Tell me which workspace it is in, then show me the tables customers, products and orders:
-for each table the columns, data types, row count and the first 5 rows.
-Use the SQL analytics endpoint or OneLake (read-only), not a Spark session.
-Also tell me which columns are the ids and how orders links to customers and products.
-Do not create or change anything.
+Use my resolved agentic-data-labuser workspace; keep DBTSource read-only.
+Discover the DBTSource Lakehouse and inspect its dbo tables through SQL or OneLake,
+not Spark. Show columns, types, counts and a small ordered sample:
+- customers: customer_id, customer_name, segment, country
+- products: product_id, product_name, category, unit_price
+- orders: order_id, order_date, customer_id, product_id, quantity
+Verify keys are non-null/unique and orders have no orphan customer/product IDs.
+Explain the order grain and where price comes from. Calculate source total sales.
+Stop and report missing data/access or a different schema; don't invent sample data.
+
+Inspect first, then create/reuse schema-enabled dbt_lab_lakehouse in my workspace.
+For REST creation use creationPayload.enableSchemas=true. Wait for its SQL endpoint.
+Create ONE schema shortcut: Tables/source -> DBTSource Tables/dbo.
+Do NOT first create an ordinary schema/folder named source or three table shortcuts.
+Use the Shortcuts REST API: destination path "Tables", name "source";
+target.oneLake has the discovered source workspaceId, itemId, path "Tables/dbo".
+Reuse only an exact existing match; keep Abort on conflicts, never overwrite.
+Read back the shortcut (normalize a leading slash in paths).
+If OneLake lists the tables but SQL does not, request one supported SQL endpoint
+refreshMetadata with recreateTables=false; inspect sync results, then retry SQL.
+
+Query source.customers, source.products and source.orders through MY lakehouse's
+SQL endpoint. Compare counts and sales with the shared source; don't copy data.
+Use az rest with the explicit Fabric resource audience for Fabric API calls.
 ```
 
-> 💡 Can't find DBTSource? Ask your facilitator for the workspace name.
+## See that it worked
 
-### 2. Create your lakehouse
+Open **your workspace → dbt_lab_lakehouse → Tables → source**. Expand the linked schema.
 
-```text
-In my lab workspace, create a schema-enabled lakehouse called dbt_lab_lakehouse.
-Use the Fabric CLI (fab) or the Fabric REST API.
-Then verify:
-- the lakehouse exists and schemas are enabled,
-- its SQL analytics endpoint has finished provisioning (connection string is not null).
-Keep the workspace's default starter pool. Do not create a custom Spark pool
-or change any workspace settings.
-```
+- There is **one schema shortcut**, exposing customers, products and orders.
+- Source and destination counts match: **5 / 5 / 10**.
+- Keys and foreign keys pass; total sales is **6423.00**, calculated—not hardcoded.
 
-### 3. Create the shortcuts
+**Think:** orders has no price. Why is using the product's catalog price acceptable for this sample, but not necessarily for historical sales?
 
-```text
-In dbt_lab_lakehouse, create a schema called source, and in it create OneLake table shortcuts
-to the three tables in the DBTSource lakehouse:
-- Tables/source/customers -> DBTSource customers
-- Tables/source/products  -> DBTSource products
-- Tables/source/orders    -> DBTSource orders
-Use the Fabric CLI (fab ln) or the OneLake Shortcuts REST API, whichever works.
-Check the current syntax with the Microsoft Learn MCP server first.
-After creating them, prove they work: query the row count of source.customers,
-source.products and source.orders through the SQL analytics endpoint of dbt_lab_lakehouse
-and compare them with the counts in DBTSource. Do not copy any data.
-```
+**Portal alternative:** **Tables → New schema shortcut → Microsoft OneLake**, select the source Lakehouse's **dbo schema**, local name **source**. Do not select **New schema**. Name conflict or missing data? Inspect and ask; don't delete or recreate items.
 
-### 4. Check in the portal
-1. Open **https://app.fabric.microsoft.com** in your InPrivate window.
-2. Open `dbt_lab_lakehouse` → **Tables** → **source** – the shortcuts show a 🔗 link icon.
-3. Select each table to preview the data.
-
----
-
-## ✅ Done when
-- [ ] `dbt_lab_lakehouse` exists with schemas enabled
-- [ ] Its SQL analytics endpoint is provisioned
-- [ ] `source.customers`, `source.products` and `source.orders` are shortcuts to DBTSource
-- [ ] The row counts through the shortcuts match DBTSource
-- [ ] You know the id columns: `customer_id`, `product_id`, `order_id` (you need them in Challenge 3)
-
-## 🆘 Stuck?
-- *Access denied on DBTSource* → you need at least read access to the source lakehouse. Ask your facilitator.
-- *Shortcut command fails* → ask Copilot: *"Show me the exact error, check the Learn docs for OneLake shortcuts and try the REST API instead."* Or create them in the portal: lakehouse → `...` next to **Tables** → **New shortcut** → **Microsoft OneLake** → DBTSource → select the three tables.
-- *Tables not visible in the SQL analytics endpoint* → wait a minute for metadata sync and refresh.
-
----
-
-**Next challenge:** [Challenge 3 - Build the dbt pipeline](challenge-3-dbt-pipeline.md)
+**Next:** [Challenge 3](challenge-3-dbt-pipeline.md)

@@ -160,9 +160,14 @@ which can duplicate execution.
 Do not treat a portal generator value such as `DBTItems` as interchangeable
 with the published provider's values. Inspect the provider installed in the
 actual Fabric runtime and obtain a real task/run result before claiming that
-the DAG works. In the latest rehearsal, the Airflow item, workspace identity,
+the DAG works. In the earlier DBTTest rehearsal, the Airflow item, workspace identity,
 code-first connection and paused DAG were persisted, but connection attachment,
 DAG import in the running environment and a scheduled Build were not verified.
+The fresh participant rehearsal on 2026-12-16 passed dbt and Direct Lake.
+A subsequent Microsoft Learn/API check successfully created and read back a
+code-first workspace-identity DataBuildToolJob connection as the participant.
+No prepared Airflow item was available, connection attachment was not verified,
+and identity authorization was not established. No scheduled Build is claimed.
 The [workshop runbook](../../../README.md#step-9-airflow-runbook) lists the
 portal steps and acceptance evidence. The template is not an executed example.
 
@@ -176,6 +181,17 @@ one scheduled run, do not add a manual trigger, and leave native scheduling
 disabled. After terminal task and native-job outcomes, pause the DAG and verify
 the environment is Stopped. An Airflow timeout does not prove a remote run ended.
 
+When API automation or browser control is unavailable, hand the documented
+portal steps to the participant instead of blocking solely on an absent API.
+Keep the environment stopped until prerequisites and a monitoring/stop route
+are ready. After upload/start, the participant checks DAG import, pause state
+and history, records the dbt baseline with Copilot, then unpauses the DAG once.
+The portal's **Run DAG / Trigger DAG** action creates a manual run and is not
+an alternative to observing the `@once` schedule. Collect the scheduled run ID,
+linked native dbt instance and task results; distinguish participant-confirmed
+UI evidence from independently retrieved API evidence. Pause and stop after
+terminal results, and independently verify environment/job state where possible.
+
 Workspace identity guidance additionally requires **Allow Code-First
 Artifacts** when creating the Fabric connection (the setting cannot be changed
 after creation), the job's **Fabric Connections** toggle, and attaching that
@@ -185,6 +201,82 @@ compatible with Airflow **Git sync** and reserves `AZURE_CLIENT_ID`,
 endpoint's role requirements; do not assume a generic Contributor statement
 satisfies every endpoint. Do not enable a tenant-wide API setting on behalf of
 a participant without administrator approval.
+
+## API preparation and permission boundaries
+
+Do not treat all Airflow preparation as administrator-only:
+
+| Action | Documented requirement / verified outcome |
+|---|---|
+| Create an Airflow item | Contributor; supported by the [create API](https://learn.microsoft.com/en-us/rest/api/fabric/apacheairflowjob/items/create-apache-airflow-job). Creation can start compute. |
+| Create a code-first connection | Signed-in caller with `Connection.ReadWrite.All`; the payload below was accepted and read back in the fresh participant account. |
+| Grant workspace access to its identity | Member or Admin, per [Add Workspace Role Assignment](https://learn.microsoft.com/en-us/rest/api/fabric/core/workspaces/add-workspace-role-assignment). Contributor cannot grant it. |
+| Attach a Fabric connection | The [workspace-identity guide](https://learn.microsoft.com/en-us/fabric/data-factory/apache-airflow-jobs-workspace-identity#add-connections-to-your-airflow-job) documents the item's **All available connections → +** UI. No public attachment API was established in this rehearsal. |
+
+First list existing connections, following pagination. Reuse an exact compatible
+connection rather than creating duplicates. For a new connection, discover its
+creation method and parameters with `GET /v1/connections/supportedConnectionTypes`;
+the observed dbt method is `DataBuildToolJob.Actions` with no parameters.
+Use `POST https://api.fabric.microsoft.com/v1/connections`:
+
+```json
+{
+  "connectivityType": "ShareableCloud",
+  "displayName": "dbt_lab_workspace_identity",
+  "connectionDetails": {
+    "type": "DataBuildToolJob",
+    "creationMethod": "DataBuildToolJob.Actions",
+    "parameters": []
+  },
+  "privacyLevel": "Organizational",
+  "credentialDetails": {
+    "credentials": {"credentialType": "WorkspaceIdentity"},
+    "singleSignOnType": "None",
+    "connectionEncryption": "NotEncrypted",
+    "skipTestConnection": false
+  },
+  "allowUsageInUserControlledCode": true
+}
+```
+
+Read back `GET /v1/connections/{connectionId}` and verify the authentication
+kind and code-first flag. This [documented connection API](https://learn.microsoft.com/en-us/rest/api/fabric/core/connections/create-connection)
+needs no client secret. A successful creation/test is **not** proof of
+attachment, target execution rights, or access through the source shortcut.
+
+An authorized organizer must grant the workspace identity target access and
+source read permissions. For DBTSource Spark/OneLake reads, share the source
+Lakehouse with **Read** plus **Read all with Apache Spark**, or equivalent
+existing authorization; SQL-only read access is insufficient. See
+[Lakehouse sharing](https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-sharing).
+Confirm the tenant permits that identity to call Fabric public APIs; do not
+change the tenant setting from a participant session. Retain the stopped-item
+handover until authorization, attachment, monitoring and shutdown are ready.
+
+### Isolated trial rehearsal
+
+On 2026-12-16, an explicitly requested separate workspace was created on an
+accessible **FTL64 trial**, with the participant as workspace Admin. Native dbt
+and Direct Lake passed again (six models, six tests and three DAX checks).
+The identity received Contributor in that new workspace. The account's
+existing Member access in DBTSource allowed source Viewer plus a separate
+OneLake role granting Read on only the three source tables; existing roles
+were preserved. Role names must start with a letter and contain only letters
+and digits; an underscore-containing name was rejected before creation.
+
+Airflow creation auto-started compute. One stop request reached Stopped after
+eleven 30-second polling waits, excluding request time. The paused-on-creation
+DAG was uploaded and read back, but item connections remained empty and no
+scheduled run/provider import was verified. The documented environment GET
+also returned `airflowWebUrl`; a credential-free REST probe at that host
+timed out while stopped, which does not establish running-state reachability.
+Environment-settings GET returned HTTP 500 even as workspace Admin.
+
+The trial removes the target permission-administration blocker, not the
+unverified attachment/monitoring steps. It does not certify F2 consumption or
+the 15-minute Airflow budget. Keep this explicit test/organizer route separate
+from the normal participant workshop; do not require participants to create
+trials or administer permissions on shared source workspaces.
 
 The DAG above runs dbt only. It **does not refresh a semantic model**.
 If requested, hand off Direct Lake model creation, framing/refresh, and DAX

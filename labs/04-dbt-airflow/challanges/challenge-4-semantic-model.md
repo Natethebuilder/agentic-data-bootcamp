@@ -1,59 +1,46 @@
-# ❄️ Challenge 4 – Create a semantic model
+# Challenge 4 - Make the data useful to analysts
 
-**Goal:** Put a **Direct Lake** semantic model on top of your star schema, so analysts can use it in Power BI.
+**7 minutes · workshop clock 28–35**
 
-**Time:** ~15 minutes
+## Why
 
----
+A semantic model adds business measures and dimension filtering without copying descriptions into the fact.
 
-## Steps
-
-### 1. Design the model
+## Prompt
 
 ```text
-Look at the tables dbo.dim_customer, dbo.dim_product and dbo.fct_sales in dbt_lab_lakehouse.
-Propose a semantic model called dbt_lab_model:
-- include only these three physical Delta tables, not the staging tables,
-- relationships: dim_customer[customer_id] -> fct_sales[customer_id] and
-  dim_product[product_id] -> fct_sales[product_id], one-to-many, single direction,
-- 3 to 5 useful DAX measures (for example total sales, order count, average order value),
-- which columns to hide (technical keys) and friendly display names.
-Wait for my OK before creating anything.
-```
+Challenge 3's build and SQL checks must pass first; finish/stop owned idle Spark
+sessions before refreshing a model. Use my participant workspace, not DBTSource.
 
-### 2. Build it
+Inspect existing dbt_lab_model before creating/updating it.
+Create Direct Lake on OneLake over dbo.dim_customer, dbo.dim_product, dbo.fct_sales
+in dbt_lab_lakehouse, excluding staging. Keep physical column mappings intact.
+Create two active one-to-many, single-direction relationships:
+dim_customer.customer_id -> fct_sales.customer_id
+dim_product.product_id -> fct_sales.product_id.
+Use the verified unique dimension keys/no-orphan checks.
+Add Total Sales = SUM('fct_sales'[sales_amount]); hide technical keys.
+Show the proposed relationships and measure for review before applying.
 
-```text
-Create the semantic model dbt_lab_model in my lab workspace in Direct Lake mode
-on dbt_lab_lakehouse, using the design we agreed on.
-Use the semantic model / Power BI skills or MCP tools if available; otherwise use the
-Fabric REST API with a TMDL definition. Check the current approach with Microsoft Learn MCP.
-- Map every table to its physical table name with schema dbo.
-- Create the relationships and measures.
-- Do not switch to Import mode.
-Then refresh the model and verify it with this DAX query:
+Use supported modeling tools or a validated complete TMDL REST definition.
+If unavailable, guide me through the portal; don't claim the dbt skills can model.
+Verify directLake partitions and the intended source/owner access.
+Refresh/frame once, wait for terminal success, then execute:
 EVALUATE ROW("Total Sales", [Total Sales], "Order Count", COUNTROWS('fct_sales'))
-Compare the result with the totals you checked in Challenge 3.
+Compare with SQL. Also filter to one customer/product and compare with SQL.
+If a step cannot be executed or fails, report it as incomplete.
 ```
 
-> 💡 **Portal alternative:** open `dbt_lab_lakehouse` → **New semantic model** → name `dbt_lab_model` → select `dim_customer`, `dim_product` and `fct_sales` → **Confirm**. Then open the model, drag relationships in the model view and add measures with **New measure**.
+**Portal alternative:** Lakehouse → **New semantic model** → `dbt_lab_model` → **Direct Lake on OneLake** → select the three `dbo` mart tables. In model view, add the two relationships and **New measure**. Use **DAX query view** for verification if exposed.
 
-### 3. Try it out
-1. Open `dbt_lab_model` in the portal → **Explore this data** or **Create report**.
-2. Build one visual: your main measure by a dimension attribute.
+## See that it worked
 
----
+- Successful refresh; DAX returns **6423.00** and **10** orders.
+- In **Explore this data**, put Total Sales by product and filter to a customer.
+- Both the overall and filtered results match SQL; clear the filter to check again.
 
-## ✅ Done when
-- [ ] `dbt_lab_model` exists in Direct Lake mode on your `dim_`/`fct_` tables
-- [ ] Relationships are one-to-many, single direction
-- [ ] The model refreshes without errors
-- [ ] The DAX totals match your SQL checks from Challenge 3
+**Think:** can the grand total be right while a relationship is missing?
 
-## 🆘 Stuck?
-- *Refresh says tables don't exist / access denied* → check the table names and schema (`dbo`) in the model, and the model owner's access to the lakehouse (**Settings → Gateway and cloud connections**). Don't recreate the tables.
-- *Totals don't match* → check the relationship directions and that you used the fact table, not a staging table.
+No saved report or additional measures are required. If DAX execution is unavailable, record that verification gap rather than presenting a visual as a completed DAX check.
 
----
-
-**Next challenge:** [Challenge 5 - Schedule your pipeline with Airflow](challenge-5-airflow-schedule.md)
+**Next:** [Challenge 5](challenge-5-airflow-schedule.md)

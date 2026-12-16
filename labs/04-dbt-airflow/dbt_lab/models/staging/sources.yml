@@ -1,0 +1,43 @@
+version: 2
+
+sources:
+  - name: source
+    database: "{{ target.lakehouse }}"
+    schema: source
+    description: "Read-only schema shortcut to the shared DBTSource dbo schema."
+    tables:
+      - name: customers
+        description: "One row per customer."
+        columns:
+          - name: customer_id
+            description: "Unique customer identifier."
+          - name: customer_name
+            description: "Customer display name."
+          - name: segment
+            description: "Customer business segment."
+          - name: country
+            description: "Customer country."
+      - name: products
+        description: "One row per product, including the sample dataset's unit price."
+        columns:
+          - name: product_id
+            description: "Unique product identifier."
+          - name: product_name
+            description: "Product display name."
+          - name: category
+            description: "Product category."
+          - name: unit_price
+            description: "Sample product price used to value orders; not a historical sale price."
+      - name: orders
+        description: "One sales record per order_id, with one customer and product."
+        columns:
+          - name: order_id
+            description: "Unique sales record identifier."
+          - name: order_date
+            description: "Order date."
+          - name: customer_id
+            description: "Customer identifier referencing customers."
+          - name: product_id
+            description: "Product identifier referencing products."
+          - name: quantity
+            description: "Number of product units ordered."
