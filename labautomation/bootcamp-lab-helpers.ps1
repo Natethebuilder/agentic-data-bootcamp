@@ -407,14 +407,23 @@ function Wait-LabCapacityActive {
         [Parameter(Mandatory)][string]$SubscriptionId,
         [Parameter(Mandatory)][string]$ResourceGroupName,
         [Parameter(Mandatory)][string]$Name,
-        [int]$TimeoutSeconds = 1200
+        [int]$TimeoutSeconds = 1200,
+        [int]$NotFoundRetries = 8
     )
     $deadline = [DateTimeOffset]::UtcNow.AddSeconds($TimeoutSeconds)
     $path = Get-LabCapacityPath -SubscriptionId $SubscriptionId -ResourceGroupName $ResourceGroupName -Name $Name
     $resumeRequested = $false
+    $misses = 0
     while ($true) {
         $capacity = Get-LabCapacityResource -SubscriptionId $SubscriptionId -ResourceGroupName $ResourceGroupName -Name $Name
-        if ($null -eq $capacity) { throw "Fabric capacity '$Name' does not exist in resource group '$ResourceGroupName'." }
+        if ($null -eq $capacity) {
+            # ARM can briefly report a capacity as missing even after its deployment succeeded.
+            $misses++
+            if ($misses -gt $NotFoundRetries) { throw "Fabric capacity '$Name' does not exist in resource group '$ResourceGroupName'." }
+            Write-LabLog "Fabric capacity '$Name' is not visible yet; checking again in 15 s."
+            Start-Sleep -Seconds 15
+            continue
+        }
         $properties = Get-LabValue $capacity 'properties'
         $state = [string](Get-LabValue $properties 'state')
         $provisioning = [string](Get-LabValue $properties 'provisioningState')
