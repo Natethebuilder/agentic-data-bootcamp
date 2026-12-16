@@ -4,43 +4,58 @@
 
 ## Goal
 
-Go from an empty Fabric workspace to a tested sales pipeline, with GitHub Copilot as your
-engineering partner: load a small sales dataset into a Lakehouse, build and test its
-transformations with a native Fabric dbt Job, verify the marts through the SQL analytics endpoint
-and, optionally, model them with Direct Lake and schedule the Build with Apache Airflow.
+Build a tested sales pipeline with GitHub Copilot as your engineering partner.
+Connect shared, read-only **DBTSource** data through one Lakehouse schema shortcut,
+build and test a star schema with a native Fabric dbt Job, verify a Direct Lake
+semantic model, then prove one scheduled Airflow build and shut its compute down.
 
 ## When it runs
 
-During its session, while your organizers have your F2 capacity active. You need the tools from
-Lab 01. Lab 04 uses the same workspace as Labs 02 and 03 and creates only its own items
-(`sales_lakehouse`, `load_sales_lakehouse`, `sales_dbt_job`, `sales_dbt_airflow` and the optional
-`Sales` model). Your Contributor role is enough for every step.
+During the Lab 04 session, while your organizers have your dedicated **F2**
+capacity active. Complete Lab 01 and Lab 04's Challenge 0 first. The workshop
+targets **50 minutes after pre-work**; this is a target, not a verified completion
+time.
+
+Use your own `agentic-data-labuser-...` workspace, shared with Labs 02 and 03.
+Leave their items alone and keep **DBTSource read-only**. Organizers must prepare
+`dbt_lab_job`, source access, and a **Stopped** `dbt_lab_airflow` with an authorized
+workspace-identity connection. If anything is missing, ask the organizer rather
+than creating replacement source data or changing permissions.
 
 ## Actions
 
-Open the [lab guide](../labs/04-dbt-airflow/README.md) at `labs/04-dbt-airflow/README.md`
-([online](https://github.com/Natethebuilder/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/README.md)).
-Recommended: follow its **Work in a GitHub Codespace** section: create a codespace on main, open the
-folder `/workspaces/agentic-data-bootcamp/labs/04-dbt-airflow/` and sign in with
-`az login --use-device-code` and `fab auth login --azure-cli`. Alternatively, work from the lab folder in
-the extracted Student ZIP.
-Before you build, ask Copilot which Fabric skills and tools cover native dbt, the Lakehouse adapter
-and Airflow; the lab bundles [two dbt skills](../labs/04-dbt-airflow/skills/README.md). Then work
-through its steps in order:
+**[Open Lab 04: workshop overview and challenge route](https://github.com/Remc0000/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/README.md).**
+These links open the actual lab pages on GitHub, outside this portal; use the
+challenge route, not the old notebook or project-ZIP instructions.
 
-1. Steps 1–3: create the schema-enabled `sales_lakehouse` and load it with the
-   [notebook](../labs/04-dbt-airflow/notebooks/load_sales_lakehouse.ipynb).
-2. Steps 4–6: create `sales_dbt_job` with the Fabric Lakehouse adapter, import the
-   [dbt project ZIP](../labs/04-dbt-airflow/fabric-dbt-hol-project.zip) and run a full Build.
-3. Step 7: verify the marts with [verify_marts.sql](../labs/04-dbt-airflow/sql/verify_marts.sql).
-4. Optional step 8: a Direct Lake semantic model, `Sales`.
-5. Optional step 9: schedule one Build with an Apache Airflow Job, then stop it. It is heavy for an
-   F2; skip it if your organizers say so.
+Before the timer, reuse your Lab 01 Codespace, open
+`/workspaces/agentic-data-bootcamp/labs/04-dbt-airflow/`, and complete
+[Challenge 0: tools, sign-in and workspace access](https://github.com/Remc0000/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-0-foundation-setup.md).
+Then follow the prompts and success checks in order:
+
+1. [Reuse the dbt skills](https://github.com/Remc0000/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-1-dbt-skills.md).
+2. [Create your Lakehouse and one schema shortcut](https://github.com/Remc0000/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-2-lakehouse-and-shortcuts.md).
+3. [Build and test the star schema](https://github.com/Remc0000/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-3-dbt-pipeline.md).
+4. [Create and verify the Direct Lake semantic model](https://github.com/Remc0000/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-4-semantic-model.md).
+5. [Schedule one Airflow build, then stop the environment](https://github.com/Remc0000/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-5-airflow-schedule.md).
+
+Sequence compute: dbt, then model refresh, then Airflow. Keep threads at 1,
+full refresh off and native dbt scheduling off. Run one interactive build and
+one Airflow-triggered build; do not duplicate queued or timed-out submissions.
+Do not resize capacity, change pools or grant roles. Follow the workshop's F2
+safety guidance and always verify Airflow shutdown, even after failure.
 
 ## Success criteria
 
-* The notebook verifies 5 customers, 5 products and 10 orders, with revenue 6423.00.
-* The native dbt Build ends with six successful models and six passing tests.
-* `verify_marts.sql` shows 10 orders and 6423.00 sales, and order 1002 as quantity 1 at 1200.00.
-* Optional: the `Sales` model returns 6423.00 and 10 orders; one Airflow-scheduled Build succeeded
-  and the Airflow environment is **Stopped** again.
+* One schema shortcut in `dbt_lab_lakehouse` exposes the shared source:
+  **5 customers, 5 products and 10 orders**.
+* The native dbt build completes with **6 successful models and 6 passing tests**;
+  SQL reconciles source and fact sales to **6423.00**, without orphan fact keys.
+* `dbt_lab_model` refreshes successfully; DAX returns **6423.00** and **10 orders**,
+  and filtered results agree with SQL.
+* One successful **scheduled** Airflow run triggers exactly one additional dbt
+  build. The DAG is **Paused**, the environment is **Stopped**, and no dbt run
+  remains active.
+
+An uploaded project, saved model or submitted job is not proof of success.
+Record any failed or unavailable checks honestly.
