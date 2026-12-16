@@ -168,7 +168,7 @@ A subsequent Microsoft Learn/API check successfully created and read back a
 code-first workspace-identity DataBuildToolJob connection as the participant.
 No prepared Airflow item was available, connection attachment was not verified,
 and identity authorization was not established. No scheduled Build is claimed.
-The [workshop runbook](../../../README.md#step-9-airflow-runbook) lists the
+The [Airflow challenge](../../../challenges/challenge-5-airflow-schedule.md) lists the
 portal steps and acceptance evidence. The template is not an executed example.
 
 Creating the Airflow item **automatically started compute** in that rehearsal.

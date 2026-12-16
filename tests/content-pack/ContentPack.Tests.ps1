@@ -15,6 +15,21 @@ BeforeAll {
     }
     function Get-Text([string]$Relative) { Get-Content -Raw -LiteralPath (Join-Path $script:Root $Relative) }
     function Remove-CodeBlock([string]$Text) { [regex]::Replace($Text, '(?ms)^\s*```.*?^\s*```', '') }
+    function Get-PortalLabLink([string]$Text) {
+        foreach ($match in [regex]::Matches($Text, '\[[^\]]*\]\(([^)\s]+)\)')) {
+            $target = $match.Groups[1].Value
+            if ($target -match '^\.\./(labs/[^#?]+)(?:[#?].*)?$' -or
+                $target -match '^https://github\.com/[^/]+/[^/]+/blob/[^/]+/(labs/[^#?]+)(?:[#?].*)?$') {
+                [uri]::UnescapeDataString($Matches[1])
+            }
+        }
+    }
+    function Get-UnqualifiedTime([string]$Text) {
+        $text = $Text -replace '\*\*', ''
+        $text = $text -replace '\b\d{1,2}:\d{2}–\d{1,2}:\d{2} CET\b', ''
+        $text = $text -replace '\bMicroHack console opens at\s+\d{1,2}:\d{2} CET\b', ''
+        [regex]::Matches($text, '\b\d{1,2}:\d{2}\b') | ForEach-Object { $_.Value }
+    }
 }
 
 Describe 'Content pack' {
@@ -27,11 +42,33 @@ Describe 'Content pack' {
             $readme | Should -Match ([regex]::Escape("(challenges/challenge-$($lab.N).md)"))
             if ($lab.Folder) {
                 Join-Path $script:Root $lab.Folder | Should -Exist
-                (Get-Text "challenges/challenge-$($lab.N).md") | Should -Match ([regex]::Escape("../$($lab.Folder)/"))
+                $links = @(Get-PortalLabLink (Get-Text "challenges/challenge-$($lab.N).md"))
+                @($links | Where-Object { $_.StartsWith("$($lab.Folder)/") }).Count | Should -BeGreaterThan 0
             }
         }
         @(Get-ChildItem (Join-Path $script:Root 'challenges')).Count | Should -Be 7
         @(Get-ChildItem (Join-Path $script:Root 'walkthrough')).Count | Should -Be 7
+    }
+
+    It 'recognizes the portal lab route <Link>' -ForEach @(
+        @{ Link = '../labs/01-foundations/README.md' }
+        @{ Link = 'https://github.com/Natethebuilder/agentic-data-bootcamp/blob/main/labs/01-foundations/README.md' }
+        @{ Link = 'https://github.com/bootcamp-org/imported-content/blob/main/labs/01-foundations/README.md' }
+    ) {
+        Get-PortalLabLink "[Lab guide]($Link)" | Should -Be 'labs/01-foundations/README.md'
+    }
+
+    It 'resolves portal lab routes in this content pack, including exact filename casing' {
+        foreach ($lab in $script:Labs | Where-Object { $_.Folder }) {
+            foreach ($path in Get-PortalLabLink (Get-Text "challenges/challenge-$($lab.N).md")) {
+                $fullPath = Join-Path $script:Root $path
+                $fullPath | Should -Exist
+                $names = @(Get-ChildItem -LiteralPath (Split-Path $fullPath) -Force).Name
+                ($names -ccontains (Split-Path $fullPath -Leaf)) | Should -BeTrue -Because $path
+            }
+        }
+        $names = @(Get-ChildItem -LiteralPath (Join-Path $script:Root 'labs/01-foundations') -File).Name
+        ($names -ccontains 'README.md') | Should -BeTrue
     }
 
     It 'resolves every relative Markdown link' {
@@ -58,14 +95,18 @@ Describe 'Content pack' {
         }
     }
 
-    It 'shows session times only as ranges in CET' {
+    It 'distinguishes session ranges from console opening times: <Text>' -ForEach @(
+        @{ Text = 'Session 12:45–13:45 CET'; InvalidCount = 0 }
+        @{ Text = 'The MicroHack console opens at **08:00 CET**.'; InvalidCount = 0 }
+        @{ Text = 'Session starts at 08:00 CET'; InvalidCount = 1 }
+        @{ Text = 'The MicroHack console opens at 08:00.'; InvalidCount = 1 }
+    ) {
+        @(Get-UnqualifiedTime $Text).Count | Should -Be $InvalidCount
+    }
+
+    It 'shows session times as CET ranges, allowing an explicit console opening time' {
         foreach ($page in @('Readme.md') + @(Get-ChildItem (Join-Path $script:Root 'challenges') | ForEach-Object { "challenges/$($_.Name)" })) {
-            $text = Get-Text $page
-            foreach ($time in [regex]::Matches($text, '\b\d{1,2}:\d{2}\b')) {
-                $context = $text.Substring($time.Index, [Math]::Min(20, $text.Length - $time.Index))
-                $before = $text.Substring([Math]::Max(0, $time.Index - 6), [Math]::Min(6, $time.Index))
-                ($context -match '^\d{1,2}:\d{2}–\d{1,2}:\d{2} CET' -or $before -match '–$') | Should -BeTrue -Because "$page has '$context'"
-            }
+            @(Get-UnqualifiedTime (Get-Text $page)) | Should -BeNullOrEmpty -Because $page
         }
     }
 

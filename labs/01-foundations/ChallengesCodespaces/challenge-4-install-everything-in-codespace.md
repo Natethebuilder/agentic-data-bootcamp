@@ -40,7 +40,9 @@ not the browser/localhost callback flow.
 You need the **Entra ID Username** and **Entra ID TAP** from Challenge 1 when Copilot asks you to sign in to Azure and Fabric.
 
 ### 3. Paste the prompt below
-Copy the full prompt and paste it into Copilot. Approve the commands it wants to run (or turn on auto-approve / "YOLO" mode).
+Copy the full prompt and paste it into Copilot. Keep command approval enabled:
+review and approve each command before it runs, especially installation,
+authentication and configuration changes.
 
 ### 4. Sign in when asked
 When Copilot shows a **Microsoft device code** for Azure or Fabric:
@@ -53,7 +55,8 @@ When Copilot shows a **Microsoft device code** for Azure or Fabric:
 ## 📋 The prompt (adjusted for GitHub Codespaces)
 
 ````text
-Turn YOLO on!
+Keep command approval enabled. Explain each proposed command and wait for my
+approval before running it. Do not enable automatic approval.
 
 You are running inside a GitHub Codespace (Linux dev container, usually Ubuntu/Debian, user "codespace", passwordless sudo available).
 There is NO desktop and NO local browser: any sign-in must use a device code flow.

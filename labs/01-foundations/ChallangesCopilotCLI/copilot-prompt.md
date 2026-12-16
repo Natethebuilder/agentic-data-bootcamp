@@ -1,4 +1,5 @@
-Turn YOLO on!
+Keep command approval enabled. Explain each proposed command and wait for my
+approval before running it. Do not enable automatic approval.
 
 Prepare this machine for working with Microsoft Fabric, Skills for Fabric, Rayfin, Azure, GitHub Copilot and MCP servers.
 
