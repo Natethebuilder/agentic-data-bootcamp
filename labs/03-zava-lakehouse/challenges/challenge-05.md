@@ -46,3 +46,7 @@ bootcamp mlv rows validated: gold.customer_current=6, gold.sales_daily=7, silver
 - [Data quality in materialized lake views](https://learn.microsoft.com/en-us/fabric/data-engineering/materialized-lake-views/data-quality)
 
 Stuck? See [If something goes wrong](../Readme.md#if-something-goes-wrong).
+
+---
+
+**Next challenge (optional):** [Challenge 06 - Project Osmos](challenge-06.md)

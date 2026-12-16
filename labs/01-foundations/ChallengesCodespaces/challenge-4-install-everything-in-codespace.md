@@ -259,3 +259,7 @@ Before implementing something yourself, check whether Rayfin already provides th
 - Device code sign-in fails → make sure you use the **InPrivate window** and your **Entra ID Username + TAP**, not your work account.
 - MCP servers don't show up → run **Developer: Reload Window** (`Ctrl+Shift+P`) and ask Copilot to check again.
 - Something still doesn't work → follow along on screen; the session continues.
+
+---
+
+**Foundations complete:** [Return to the lab overview](../readme.md)

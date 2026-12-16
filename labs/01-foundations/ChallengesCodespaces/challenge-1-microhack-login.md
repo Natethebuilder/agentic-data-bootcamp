@@ -67,3 +67,7 @@ In the **same private window**, go to **https://app.fabric.microsoft.com** and s
 - These details are personal – don't share or forward them.
 - Enter them only on the MicroHack console and Microsoft sign-in pages.
 - Your login is temporary and stops working after the event.
+
+---
+
+**Next challenge:** [Challenge 2 - Join the GitHub organization and check your Copilot billing](challenge-2-github-org-and-copilot-billing.md)

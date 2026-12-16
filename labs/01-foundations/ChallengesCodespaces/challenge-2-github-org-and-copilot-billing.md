@@ -40,3 +40,7 @@ Go to **https://github.com/settings/organizations** – the bootcamp organizatio
 ## ⚠️ Good to know
 - The organization is **public** and is **permanently deleted** after the event – don't upload confidential material, and download anything you want to keep.
 - Use this GitHub account for GitHub Copilot and your codespace in all the labs.
+
+---
+
+**Next challenge:** [Challenge 3 - Create your codespace](challenge-3-create-codespace.md)

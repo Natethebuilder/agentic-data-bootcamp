@@ -29,3 +29,7 @@ Make the working app look like a real outdoor and bike store, then add a winter 
 * Keyboard access, a 400 px-wide screen and safe text rendering are preserved.
 * Both styling steps were checked in the browser, with changes and checks summarized.
 
+---
+
+**Lab complete:** [Return to the lab overview](../Readme.md)
+

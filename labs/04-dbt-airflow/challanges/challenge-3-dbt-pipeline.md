@@ -168,3 +168,7 @@ SELECT SUM(sales_amount) AS total_sales FROM dbo.fct_sales;
 - *Source not found* → check the shortcut schema (`source`) and that the source uses `target.lakehouse` as catalog.
 - *Tables in the wrong schema* → the native target uses `dbo`; don't rely on `+schema` settings.
 - *Capacity busy* → stop other Spark sessions and run again.
+
+---
+
+**Next challenge:** [Challenge 4 - Create a semantic model](challenge-4-semantic-model.md)

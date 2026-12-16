@@ -30,3 +30,7 @@ at `labs/01-foundations/readme.md`
 
 * Copilot's final status report shows every tool installed, signed in and working.
 * The Fabric, Azure and Rayfin skills and the Microsoft Learn and GitHub MCP servers are available.
+
+---
+
+**Next challenge:** [Lab 02 - Agentic AI for analysts](challenge-02.md)

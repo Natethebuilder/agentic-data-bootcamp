@@ -95,3 +95,7 @@ Also confirm no dbt_lab_job run is still active. Only touch my own lab items.
 ## 🏆 Bonus
 - Change the schedule to a daily cron at 06:00 UTC (but keep it paused!).
 - Add a second task that refreshes `dbt_lab_model` after the dbt build succeeds.
+
+---
+
+**Lab complete:** [Return to the challenges overview](README.md)

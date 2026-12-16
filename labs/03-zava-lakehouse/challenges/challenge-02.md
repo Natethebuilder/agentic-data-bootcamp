@@ -40,3 +40,7 @@ PASS: bootcamp silver was built or brought to contract by this run
 - [Slowly changing dimension type 2](https://learn.microsoft.com/en-us/fabric/data-factory/slowly-changing-dimension-type-two)
 
 Stuck? See [If something goes wrong](../Readme.md#if-something-goes-wrong).
+
+---
+
+**Next challenge:** [Challenge 03](challenge-03.md)

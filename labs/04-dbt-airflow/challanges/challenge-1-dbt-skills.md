@@ -94,3 +94,7 @@ configure and run one, with the links you used. Don't create anything.
 
 ## 💡 Remember
 A skill gives **guidance**, Learn MCP gives **documentation**. Neither gives Copilot permissions or creates anything – that still happens through the Fabric CLI, the REST API or the portal.
+
+---
+
+**Next challenge:** [Challenge 2 - Create your lakehouse and shortcuts](challenge-2-lakehouse-and-shortcuts.md)

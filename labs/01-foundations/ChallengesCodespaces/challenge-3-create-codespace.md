@@ -44,3 +44,7 @@ whoami && git --version && node --version && python3 --version
 - Codespaces usage for the bootcamp is **billed to the GitHub organization**, not to your personal account.
 - A codespace stops after a period of inactivity – just reopen it from **https://github.com/codespaces**; your files are kept.
 - Don't delete your codespace during the day; you'll reuse it in every session.
+
+---
+
+**Next challenge:** [Challenge 4 - Prepare your codespace with Copilot](challenge-4-install-everything-in-codespace.md)

@@ -81,3 +81,7 @@ and compare them with the counts in DBTSource. Do not copy any data.
 - *Access denied on DBTSource* → you need at least read access to the source lakehouse. Ask your facilitator.
 - *Shortcut command fails* → ask Copilot: *"Show me the exact error, check the Learn docs for OneLake shortcuts and try the REST API instead."* Or create them in the portal: lakehouse → `...` next to **Tables** → **New shortcut** → **Microsoft OneLake** → DBTSource → select the three tables.
 - *Tables not visible in the SQL analytics endpoint* → wait a minute for metadata sync and refresh.
+
+---
+
+**Next challenge:** [Challenge 3 - Build the dbt pipeline](challenge-3-dbt-pipeline.md)

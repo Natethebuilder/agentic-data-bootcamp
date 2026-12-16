@@ -53,3 +53,7 @@ Compare the result with the totals you checked in Challenge 3.
 ## 🆘 Stuck?
 - *Refresh says tables don't exist / access denied* → check the table names and schema (`dbo`) in the model, and the model owner's access to the lakehouse (**Settings → Gateway and cloud connections**). Don't recreate the tables.
 - *Totals don't match* → check the relationship directions and that you used the fact table, not a staging table.
+
+---
+
+**Next challenge:** [Challenge 5 - Schedule your pipeline with Airflow](challenge-5-airflow-schedule.md)

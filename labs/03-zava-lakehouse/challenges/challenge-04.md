@@ -63,3 +63,7 @@ PASS: bootcamp gold contract, after the customer change batch (fixed read-only c
 - [Lakehouse SQL analytics endpoint](https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-sql-analytics-endpoint)
 
 Stuck? See [If something goes wrong](../Readme.md#if-something-goes-wrong).
+
+---
+
+**Next challenge (optional):** [Challenge 05 - Materialized lake views](challenge-05.md)

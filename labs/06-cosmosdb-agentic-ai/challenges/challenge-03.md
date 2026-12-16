@@ -26,3 +26,7 @@ Vectorize the product catalog into Cosmos DB and use it to answer questions with
 
 * [Vector search in Azure Cosmos DB for NoSQL](https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search)
 * [Embeddings with Azure OpenAI](https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/embeddings)
+
+---
+
+**Next challenge:** [Challenge 04 - Make it look like a real store](challenge-04.md)

@@ -45,3 +45,7 @@ Replace `<workspace name>` with the **Fabric workspace** value from your lab das
 - [Project Osmos](https://github.com/microsoft/project-osmos)
 - [Data engineering agent best practices](https://learn.microsoft.com/en-us/fabric/data-engineering/data-engineering-agent-best-practices)
 - [Microsoft Fabric Capacity Metrics app](https://learn.microsoft.com/en-us/fabric/enterprise/metrics-app)
+
+---
+
+**Next challenge (optional):** [Challenge 07 - Semantic model and report](challenge-07.md)

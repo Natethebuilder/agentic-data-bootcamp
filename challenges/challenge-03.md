@@ -51,3 +51,7 @@ active.
   customer versions, 6 current customers, and Gold still at 9 facts, 16 units and 516.73 net.
 * After the change batch, Chloe's current profile is Amsterdam / Premium while order O1003 still
   points to Utrecht / Plus.
+
+---
+
+**Next challenge:** [Lab 04 - dbt and Airflow](challenge-04.md)

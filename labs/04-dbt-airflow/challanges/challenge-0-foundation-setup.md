@@ -57,3 +57,7 @@ Do not create, change or delete anything.
 - Device code fails → use the InPrivate window and your Entra ID Username + TAP.
 - MCP servers missing → **Developer: Reload Window** (`Ctrl+Shift+P`), or restart `copilot`, and ask it to check again.
 - Wrong account signed in → ask Copilot: *"Sign me out of az and fab, then sign me in again with a device code."*
+
+---
+
+**Next challenge:** [Challenge 1 - Teach Copilot dbt](challenge-1-dbt-skills.md)
