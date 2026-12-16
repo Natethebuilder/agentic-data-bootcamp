@@ -220,6 +220,25 @@ Describe 'deploy-lab.ps1: one participant' {
         ((Get-Credential $output) | Where-Object name -eq 'Fabric capacity').note | Should -Match 'Paused until'
     }
 
+    It 'waits out a capacity that ARM briefly reports missing after the deployment' {
+        New-FakePlatformLab $script:Sub 'rg-p1' $script:P1
+        $global:FakeCloud.CapacityMisses = 2
+        $output = Invoke-ParticipantHook $script:P1 'rg-p1'
+
+        (Get-Credential $output).Count | Should -Be 15
+        @($global:FakeCloud.Workspaces.Values).Count | Should -Be 1
+        @($global:FakeCloud.Capacities.Values)[0].State | Should -Be 'Paused'
+    }
+
+    It 'still fails without credentials when the capacity stays missing' {
+        New-FakePlatformLab $script:Sub 'rg-p1' $script:P1
+        $global:FakeCloud.CapacityMisses = 100
+        $script:output = $null
+        { $script:output = Invoke-ParticipantHook $script:P1 'rg-p1' } | Should -Throw "*capacity '*' does not exist*"
+        Get-Credential $script:output | Should -BeNullOrEmpty
+        @($global:FakeCloud.Workspaces.Values).Count | Should -Be 0
+    }
+
     It 'never assigns the workspace to a same-named capacity in another region' {
         New-FakePlatformLab $script:Sub 'rg-p1' $script:P1
         Invoke-ParticipantHook $script:P1 'rg-p1' | Out-Null
