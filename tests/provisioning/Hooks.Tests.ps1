@@ -239,6 +239,47 @@ Describe 'deploy-lab.ps1: one participant' {
         @($global:FakeCloud.Workspaces.Values).Count | Should -Be 0
     }
 
+    It 'retries a pause or resume that ARM briefly answers with 404' {
+        New-FakePlatformLab $script:Sub 'rg-p1' $script:P1
+        $global:FakeCloud.CapacityActionMisses = 2
+        Invoke-ParticipantHook $script:P1 'rg-p1' | Out-Null
+        @($global:FakeCloud.Capacities.Values)[0].State | Should -Be 'Paused'
+        $global:FakeCloud.CapacityActionMisses = 2
+        $global:FakeCloud.StatesAtDeploy.Clear()
+
+        $output = Invoke-ParticipantHook $script:P1 'rg-p1'
+
+        $global:FakeCloud.StatesAtDeploy | Should -Be @('Active')
+        @($global:FakeCloud.Capacities.Values)[0].State | Should -Be 'Paused'
+        (Get-Credential $output).Count | Should -Be 15
+    }
+
+    It 'fails without credentials when ARM keeps answering the pause with 404' {
+        New-FakePlatformLab $script:Sub 'rg-p1' $script:P1
+        $global:FakeCloud.CapacityActionMisses = 100
+        $script:output = $null
+        { $script:output = Invoke-ParticipantHook $script:P1 'rg-p1' } | Should -Throw '*could not be paused*does not exist*'
+        Get-Credential $script:output | Should -BeNullOrEmpty
+    }
+
+    It 'still pauses a capacity that ARM briefly reports missing at the end of the run' {
+        New-FakePlatformLab $script:Sub 'rg-p1' $script:P1
+        $global:FakeCloud.CapacityReads = 0
+        Mock Invoke-WebRequest {
+            # ARM answers the second read of the new capacity, made as the run ends, with 404.
+            if ("$Method" -eq 'GET' -and "$Uri" -match '/providers/Microsoft\.Fabric/capacities/[^/?]+\?' -and
+                @($global:FakeCloud.Capacities.Values).Count -gt 0 -and ++$global:FakeCloud.CapacityReads -eq 2) {
+                return New-FakeResponse 404 @{ error = @{ code = 'ResourceNotFound' } }
+            }
+            Invoke-FakeRequest -Method $Method -Uri $Uri -Body $Body -ContentType $ContentType
+        }
+
+        $output = Invoke-ParticipantHook $script:P1 'rg-p1'
+
+        @($global:FakeCloud.Capacities.Values)[0].State | Should -Be 'Paused'
+        (Get-Credential $output).Count | Should -Be 15
+    }
+
     It 'never assigns the workspace to a same-named capacity in another region' {
         New-FakePlatformLab $script:Sub 'rg-p1' $script:P1
         Invoke-ParticipantHook $script:P1 'rg-p1' | Out-Null

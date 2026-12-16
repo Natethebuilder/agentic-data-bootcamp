@@ -185,8 +185,10 @@ Nothing has to be configured for the deployment. Optionally:
    lab with its date and a time range in CET (UTC+1), for example `12:45–13:45 CET`. The repository
    ships without dates, and the table reads "Announced by your organizers" until you add them.
 2. **Regions and density.** `preferredLocation` in `lab-defaults.json` is
-   `swedencentral, northeurope, westeurope`: all three offer F2 and Database Hub performance
-   monitoring. `labsPerSubscription` is 5 (see quota below).
+   `francecentral, spaincentral`. In December 2026 every pool subscription had 512 Fabric capacity
+   units of quota in both regions, while most had none in UK South. Database Hub performance
+   monitoring works in France Central but not in Spain Central. `labsPerSubscription` is 5 (see
+   quota below).
 
 Import or re-import the content pack from the repository's `main` branch. Content imported from any
 repository other than `microsoft/MicroHack` is labelled `Testing`.
@@ -328,8 +330,9 @@ A Fabric administrator sets these in the admin portal's tenant settings. Changes
 - The console's service principal is Owner of each subscription (platform guarantee).
 - **Fabric capacity units**: an F2 uses 2 CU. With `labsPerSubscription: 5` each subscription needs
   10 CU in the region where its labs land. The shared hook logs the limit; request an increase before
-  the event. The ARM error code Fabric returns when the quota is exhausted has not been observed, so a
-  quota failure might fail a lab instead of moving it to the next region.
+  the event. A region without enough quota fails the lab with `QuotaExceeded`; the console then
+  deletes the lab's resource group and deploys it again in the next region, which adds about
+  18 minutes per lab.
 - **Models**: per participant, 10 capacity units of `gpt-5.4-mini` and of `text-embedding-3-small`
   (GlobalStandard). Check access and quota with
   `az cognitiveservices usage list --location <region> --subscription <id>`.
@@ -351,23 +354,24 @@ addresses nobody knows in advance, and the runner must reach TCP 1433 (SQL), 543
 
 | Resource | Running | Paused or stopped |
 | --- | --- | --- |
-| Fabric F2 (per participant) | $0.19 per CU-hour in Sweden Central and North Europe, $0.22 in West Europe: **$9.12 per day** | No capacity charge. OneLake storage of the workspace items is still billed. Nothing runs and Fabric does not resume it by itself. |
+| Fabric F2 (per participant) | $0.20 per CU-hour: **$9.60 per day** | No capacity charge. OneLake storage of the workspace items is still billed. Nothing runs and Fabric does not resume it by itself. |
 | Lab 06 Cosmos DB serverless (per participant) | Request units used plus storage | Cannot pause; idle cost is storage only |
 | Lab 06 Foundry deployments (per participant) | Tokens used | No idle charge |
-| Lab 05 PostgreSQL, Standard_D2ds_v5 | $5.09 per day | Storage and backups, about $0.15 per day. **Azure starts it again after 7 days stopped.** |
-| Lab 05 Azure SQL Database serverless | About $0.57 per vCore-hour actually used | Pauses itself after 60 minutes without connections; storage about $0.03 per day |
-| Lab 05 Cosmos DB, 2 × 400 RU/s | $0 with the free tier, otherwise $1.54 per day | Cannot pause. Loading the data runs each container at 10,000 RU/s for a few minutes, billed as one hour: about $1.50 per load. |
+| Lab 05 PostgreSQL, Standard_D2ds_v5 | $4.94 per day | Storage and backups, about $0.15 per day. **Azure starts it again after 7 days stopped.** |
+| Lab 05 Azure SQL Database serverless | About $0.65 per vCore-hour actually used | Pauses itself after 60 minutes without connections; storage about $0.03 per day |
+| Lab 05 Cosmos DB, 2 × 400 RU/s | $0 with the free tier, otherwise $1.92 per day | Cannot pause. Loading the data runs each container at 10,000 RU/s for a few minutes, billed as one hour: about $2 per load. |
 
-Retail list prices in USD (Azure retail prices API, November 2026). Pausing is not free: storage
-keeps billing, a stopped PostgreSQL server restarts after seven days, and Cosmos DB never pauses.
+Retail list prices in USD in France Central (Azure retail prices API, December 2026). Spain Central
+costs the same or less, except PostgreSQL at $5.09 per day. Pausing is not free: storage keeps
+billing, a stopped PostgreSQL server restarts after seven days, and Cosmos DB never pauses.
 
 `lab-defaults.json` forecasts the worst case, with everything running all day:
 
-- `estimatedDailyCostsUsd` = **11.12** per participant: the F2 ($9.12) plus $2.00 for Lab 06 requests
+- `estimatedDailyCostsUsd` = **11.60** per participant: the F2 ($9.60) plus $2.00 for Lab 06 requests
   and tokens, the Lab 06 source lab's own estimate. That lab packs 20 participants per subscription;
   `labsPerSubscription` stays 5 because of the F2 capacity quota.
-- `estimatedGlobalDeploymentDailyCostsUsd` = **7** for the event: PostgreSQL running ($5.09), Cosmos DB
-  without the free tier ($1.54) and light SQL use. A value above 5 is also what makes the console run
+- `estimatedGlobalDeploymentDailyCostsUsd` = **7** for the event: PostgreSQL running ($4.94), Cosmos DB
+  without the free tier ($1.92) and light SQL use. A value above 5 is also what makes the console run
   the global hook.
 - `estimatedSharedDeploymentDailyCostsUsd` = 0: the shared hook creates nothing.
 

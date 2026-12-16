@@ -433,7 +433,15 @@ function Wait-LabCapacityActive {
         }
         if ($state -in 'Paused', 'Suspended' -and -not $resumeRequested) {
             Write-LabLog "Fabric capacity '$Name' is $state. Resuming it for this run."
-            Invoke-LabRestRequest -Audience Arm -Method POST -Uri "$path/resume?api-version=$LabFabricArmApiVersion" | Out-Null
+            $resume = Invoke-LabRestRequest -Audience Arm -Method POST -Uri "$path/resume?api-version=$LabFabricArmApiVersion" -PassThruStatus 404
+            if ($resume.StatusCode -eq 404) {
+                # ARM can briefly answer an action on an existing capacity with 404, as it can a read.
+                $misses++
+                if ($misses -gt $NotFoundRetries) { throw "Fabric capacity '$Name' does not exist in resource group '$ResourceGroupName'." }
+                Write-LabLog "Resuming Fabric capacity '$Name' returned HTTP 404; trying again in 15 s."
+                Start-Sleep -Seconds 15
+                continue
+            }
             $resumeRequested = $true
         }
         if ([DateTimeOffset]::UtcNow -ge $deadline) {
@@ -605,21 +613,31 @@ function Suspend-LabCapacity {
         [Parameter(Mandatory)][string]$SubscriptionId,
         [Parameter(Mandatory)][string]$ResourceGroupName,
         [Parameter(Mandatory)][string]$Name,
-        [int]$TimeoutSeconds = 1200
+        [int]$TimeoutSeconds = 1200,
+        [int]$NotFoundRetries = 8
     )
     # Pausing stops capacity billing; OneLake storage of the workspace items is still billed.
     $deadline = [DateTimeOffset]::UtcNow.AddSeconds($TimeoutSeconds)
     $path = Get-LabCapacityPath -SubscriptionId $SubscriptionId -ResourceGroupName $ResourceGroupName -Name $Name
     $requested = $false
+    $misses = 0
     while ($true) {
         $state = Get-LabCapacityState -SubscriptionId $SubscriptionId -ResourceGroupName $ResourceGroupName -Name $Name
-        if ($null -eq $state) { throw "Fabric capacity '$Name' does not exist in resource group '$ResourceGroupName'." }
+        $missing = $null -eq $state
         if ($state -in 'Paused', 'Suspended') { return $state }
         if ($state -in 'Failed', 'Deleting') { throw "Fabric capacity '$Name' is '$state' and cannot be paused." }
         if ($state -eq 'Active' -and -not $requested) {
             Write-LabLog "Pausing Fabric capacity '$Name'."
-            Invoke-LabRestRequest -Audience Arm -Method POST -Uri "$path/suspend?api-version=$LabFabricArmApiVersion" | Out-Null
-            $requested = $true
+            $missing = (Invoke-LabRestRequest -Audience Arm -Method POST -Uri "$path/suspend?api-version=$LabFabricArmApiVersion" -PassThruStatus 404).StatusCode -eq 404
+            $requested = -not $missing
+        }
+        if ($missing) {
+            # ARM can briefly answer a read of, or an action on, an existing capacity with 404.
+            $misses++
+            if ($misses -gt $NotFoundRetries) { throw "Fabric capacity '$Name' does not exist in resource group '$ResourceGroupName'." }
+            Write-LabLog "Fabric capacity '$Name' is not visible to ARM right now; trying again in 15 s."
+            Start-Sleep -Seconds 15
+            continue
         }
         if ([DateTimeOffset]::UtcNow -ge $deadline) {
             throw "Fabric capacity '$Name' did not pause within $TimeoutSeconds s (state '$state')."

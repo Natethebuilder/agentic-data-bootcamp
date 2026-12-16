@@ -42,9 +42,11 @@ Database Hub itself needs no Fabric capacity and no extra licence.
 ### Azure
 
 - The global hook deploys into the event's lowest-GUID subscription, in the first preferred region
-  that works. All of the bootcamp's preferred regions (Sweden Central, North Europe, West Europe)
-  support Database Hub performance monitoring
+  that works: France Central, then Spain Central. France Central supports Database Hub performance
+  monitoring; Spain Central does not
   ([list](https://learn.microsoft.com/fabric/database/hub/add-sql#regional-availability-and-data-handling)).
+  If the environment lands in Spain Central, the deployment still succeeds, but Database Hub shows no
+  Azure SQL performance data.
 - Quota for 2 Standard Ddsv5 vCores (PostgreSQL) and 2 serverless Gen5 vCores (Azure SQL).
 - Participants get **Reader on the Lab 05 resource group and on its subscription**: Database Hub shows
   Azure SQL performance data only to Reader on the subscription
