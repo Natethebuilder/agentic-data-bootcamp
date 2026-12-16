@@ -265,4 +265,4 @@ Before implementing something yourself, check whether Rayfin already provides th
 
 ---
 
-**Foundations complete:** [Return to the lab overview](../readme.md)
+**Foundations complete:** [Return to the lab overview](../README.md)
