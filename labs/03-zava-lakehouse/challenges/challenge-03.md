@@ -41,7 +41,3 @@ PASS: bootcamp gold was built or brought to contract by this run
 - [Delta Lake change data feed](https://docs.delta.io/delta-change-data-feed/)
 
 Stuck? See [If something goes wrong](../Readme.md#if-something-goes-wrong).
-
----
-
-**Next challenge:** [Challenge 04](challenge-04.md)

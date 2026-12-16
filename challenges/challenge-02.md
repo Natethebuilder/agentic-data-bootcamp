@@ -32,7 +32,3 @@ which has the lab's tools preinstalled. Copy the lab folder out of the clone and
 
 * Every Copilot checkpoint table shows `PASS`, including September in Manhattan: 3,196,961 trips.
 * Your report, model and data agent are in your workspace, and you can explain the four mysteries.
-
----
-
-**Next challenge:** [Lab 03 - Zava lakehouse](challenge-03.md)

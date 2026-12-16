@@ -33,7 +33,3 @@ The constitution drives most of these checks even though the prompts do not repe
 
 * [Azure Cosmos DB for NoSQL REST API](https://learn.microsoft.com/en-us/rest/api/cosmos-db/)
 * [Azure OpenAI chat completions](https://learn.microsoft.com/en-us/azure/ai-services/openai/reference)
-
----
-
-**Next challenge:** [Challenge 03 - Build the product store with RAG](challenge-03.md)

@@ -32,7 +32,3 @@ with `az login --use-device-code` and your lab account.
 
 * Your track's proof reports `PASS` or the same rows with fewer logical reads, buffers or request units.
 * You can explain the trade-offs of your change and where Copilot was right or wrong.
-
----
-
-**Next challenge:** [Lab 06 - Cosmos DB agentic AI](challenge-06.md)

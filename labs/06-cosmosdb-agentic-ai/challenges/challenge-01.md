@@ -64,7 +64,3 @@ On 401/403, retry at most once, then stop and ask. Do not switch identities.
 
 * [Azure Cosmos DB role-based access control](https://learn.microsoft.com/en-us/azure/cosmos-db/role-based-access-control)
 * [Azure OpenAI in Foundry Models with Microsoft Entra ID](https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/managed-identity)
-
----
-
-**Next challenge:** [Challenge 02 - Build the chat app](challenge-02.md)

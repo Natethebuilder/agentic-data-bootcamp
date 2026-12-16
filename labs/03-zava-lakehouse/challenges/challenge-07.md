@@ -65,7 +65,3 @@ Reply `approve`, then open the report `rpt_bootcamp_sales` from the link Copilot
 - [Fabric IQ MCP capabilities and setup](https://learn.microsoft.com/en-us/fabric/iq/connectors/fabric-iq-mcp)
 - [Understand star schema](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema)
 - [Power BI report format (PBIR)](https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-report)
-
----
-
-**Lab complete:** [Return to the lab overview](../Readme.md)

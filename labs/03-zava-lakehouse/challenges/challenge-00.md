@@ -120,7 +120,3 @@ Replace `<your workspace name>` with the **Fabric workspace** value from your la
 - [Skills for Fabric](https://github.com/microsoft/skills-for-fabric)
 
 Stuck? See [If something goes wrong](../Readme.md#if-something-goes-wrong).
-
----
-
-**Next challenge:** [Challenge 01](challenge-01.md)

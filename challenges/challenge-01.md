@@ -17,7 +17,7 @@ No Azure resource has to be active for the setup.
 
 Follow the [lab guide](../labs/01-foundations/readme.md)
 at `labs/01-foundations/readme.md`
-([online](https://github.com/Remc0000/agentic-data-bootcamp/blob/main/labs/01-foundations/readme.md)):
+([online](https://github.com/Natethebuilder/agentic-data-bootcamp/blob/main/labs/01-foundations/readme.md)):
 
 * Complete the four challenges in `ChallengesCodespaces` in order.
 * Use your personal GitHub account for Codespaces and Copilot. If using Copilot CLI,

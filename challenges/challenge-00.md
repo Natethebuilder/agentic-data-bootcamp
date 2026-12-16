@@ -56,7 +56,3 @@ The values the labs ask for are on your dashboard:
 Lab 00 is the console deployment itself; it needs no configuration. Its runbook covers the console
 schedule, activation and pausing with the Azure CLI, cost and cleanup:
 [labautomation/README.md](https://github.com/Natethebuilder/agentic-data-bootcamp/blob/main/labautomation/README.md).
-
----
-
-**Next challenge:** [Lab 01 - Foundations](challenge-01.md)

@@ -49,7 +49,3 @@ PASS: bootcamp bronze was built or brought to contract by this run
 - [Develop, execute and manage notebooks](https://learn.microsoft.com/en-us/fabric/data-engineering/how-to-use-notebook)
 
 Stuck? See [If something goes wrong](../Readme.md#if-something-goes-wrong).
-
----
-
-**Next challenge:** [Challenge 02](challenge-02.md)

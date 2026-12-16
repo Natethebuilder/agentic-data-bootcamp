@@ -36,7 +36,3 @@ and work through its challenges:
 * The chat answers from your chat deployment and keeps its history in the `chats` container.
 * Catalog questions are answered from the vectorized `products` container.
 * No token or credential is shown in the chat or saved in a committed file.
-
----
-
-**Bootcamp complete:** [Return to the bootcamp overview](../Readme.md)
