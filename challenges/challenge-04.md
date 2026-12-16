@@ -33,7 +33,7 @@ Before the timer, reuse your Lab 01 Codespace, open
 [Challenge 0: tools, sign-in and workspace access](https://github.com/Remc0000/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-0-foundation-setup.md).
 Then follow the prompts and success checks in order:
 
-1. [Reuse the dbt skills](https://github.com/Remc0000/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-1-dbt-skills.md).
+1. [Choose your dbt guidance: reuse skills, create skills or use Learn MCP](https://github.com/Remc0000/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-1-dbt-skills.md).
 2. [Create your Lakehouse and one schema shortcut](https://github.com/Remc0000/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-2-lakehouse-and-shortcuts.md).
 3. [Build and test the star schema](https://github.com/Remc0000/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-3-dbt-pipeline.md).
 4. [Create and verify the Direct Lake semantic model](https://github.com/Remc0000/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-4-semantic-model.md).

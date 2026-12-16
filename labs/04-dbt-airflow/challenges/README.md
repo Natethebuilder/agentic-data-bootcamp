@@ -16,11 +16,16 @@ Inspired by Microsoft's [90-minute dbt HOL](https://github.com/microsoft/dbt-fab
 | # | Challenge | Budget | Clock |
 |---|---|---|---|
 | 0 | [Tools and sign-in](challenge-0-foundation-setup.md) | Pre-work | Before the timer |
-| 1 | [Reuse the dbt skills](challenge-1-dbt-skills.md) | 3 min | 0–3 |
+| 1 | [Choose your dbt guidance: reuse, create or research](challenge-1-dbt-skills.md) | 3 min (A) | 0–3 |
 | 2 | [Lakehouse + one schema shortcut](challenge-2-lakehouse-and-shortcuts.md) | 7 min | 3–10 |
 | 3 | [Build and test the star schema](challenge-3-dbt-pipeline.md) | 18 min | 10–28 |
 | 4 | [Direct Lake semantic model](challenge-4-semantic-model.md) | 7 min | 28–35 |
 | 5 | [One scheduled Airflow build + shutdown](challenge-5-airflow-schedule.md) | 15 min | 35–50 |
+
+Challenge 1 offers three routes. Reusing the precreated skills (Option A) is the
+validated skills-reuse route and fits the three-minute budget. Creating skills
+(B) needs extra preparation; live Microsoft Learn MCP research (C) may add time
+throughout the lab.
 
 Two builds total: **one full interactive dbt build and one Airflow-triggered build**. No separate compile/staging runs. Review SQL or draft the DAG during startup waits.
 
