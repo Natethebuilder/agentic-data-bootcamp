@@ -21,7 +21,11 @@ Check whether the following are installed and up to date:
 Check that Git is installed and working.
 
 ### Node.js and npm
-Check that Node.js and npm are installed and up to date.
+Require Node.js 24 LTS (major version 24), with the latest available 24.x patch.
+Rayfin does not support higher Node.js major versions, so do not install or select Node.js 25 or later, or a generic "latest" / "LTS" version that resolves above 24.
+Check the active Node.js version. If it is missing, older than 24, or newer than 24, install and select Node.js 24 LTS using an appropriate version manager or the official installer for this operating system.
+Keep unrelated Node.js installations intact where possible, but make version 24 active for this lab and explain how to select it again in a new terminal.
+Check that npm and npx work with the selected Node.js 24 installation.
 
 Node.js is required by several of the tools used below, including Rayfin and Microsoft Foundry tooling.
 
@@ -191,7 +195,7 @@ Give me a compact status report containing:
 Specifically verify:
 
 - Git works
-- Node.js works
+- `node --version` reports v24.x, and npm, npx and Rayfin use that Node.js 24 LTS installation
 - npm works
 - npx works
 - Python 3.13 works

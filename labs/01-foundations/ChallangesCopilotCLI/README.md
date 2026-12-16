@@ -14,7 +14,7 @@ resource group, so `az login` finds the event subscription.
 The installer is for **Windows**. Open **Windows PowerShell** and paste the following command:
 
 ```powershell
-mkdir C:\WinterBootcamp -Force; cd C:\WinterBootcamp; irm "https://raw.githubusercontent.com/Natethebuilder/agentic-data-bootcamp/main/labs/01-foundations/installCopilot.ps1" -OutFile ".\installCopilot.ps1"; powershell.exe -ExecutionPolicy Bypass -File ".\installCopilot.ps1"
+mkdir C:\WinterBootcamp -Force; cd C:\WinterBootcamp; irm "https://raw.githubusercontent.com/Natethebuilder/agentic-data-bootcamp/main/labs/01-foundations/ChallangesCopilotCLI/installCopilot.ps1" -OutFile ".\installCopilot.ps1"; powershell.exe -ExecutionPolicy Bypass -File ".\installCopilot.ps1"
 ```
 
 The installer ([installCopilot.ps1](installCopilot.ps1)) will:
@@ -38,7 +38,7 @@ preinstalled, and the same codespace works for every other lab.
 1. On the [bootcamp repository](https://github.com/Natethebuilder/agentic-data-bootcamp), select
    **Code** > **Codespaces** > **Create codespace on main**, signed in to GitHub with the account that
    holds your Copilot seat, and wait until the setup finishes.
-2. Select **File** > **Open Folder…**, enter `/workspaces/agentic-data-bootcamp/labs/01-foundations/`
+2. Select **File** > **Open Folder…**, enter `/workspaces/agentic-data-bootcamp/labs/01-foundations/ChallangesCopilotCLI/`
    and select **OK**.
 3. Open a terminal (**Terminal** > **New Terminal**) and sign in to Azure with the lab account:
 
@@ -58,7 +58,7 @@ Login to copilot:
 
 Install all is needed for the Winter Bootcamps:
 ```copilot
-execute https://raw.githubusercontent.com/Natethebuilder/agentic-data-bootcamp/main/labs/01-foundations/copilot-prompt.md
+execute https://raw.githubusercontent.com/Natethebuilder/agentic-data-bootcamp/main/labs/01-foundations/ChallangesCopilotCLI/copilot-prompt.md
 ```
 
 Copilot works through [copilot-prompt.md](copilot-prompt.md): it checks and installs the tools,

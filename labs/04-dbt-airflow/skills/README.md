@@ -19,7 +19,7 @@ bootcamp's Student ZIP or clone the bootcamp repository. After
 reviewing the files, run this from this lab's folder, `labs/04-dbt-airflow`, in
 a terminal:
 
-```powershell
+```bash
 copilot skill add ./skills
 copilot skill list
 ```
@@ -29,6 +29,12 @@ keep the extracted checkout at that path. In an existing Copilot session use
 `/skills reload`, then check `/skills list`. Verify that the resolved skills
 are enabled and point to the intended copy, particularly if another plugin
 already supplies the same names.
+
+For the challenge edition, begin with [Challenge 0](../challenges/challenge-0-foundation-setup.md)
+and choose Option A in [Challenge 1](../challenges/challenge-1-dbt-skills.md).
+The CLI's directory-add confirmation shows the registered path; `copilot skill list`
+may show only skill names and descriptions. CLI registration does not by itself
+activate the skills in VS Code Agent mode. Verify discovery in the client you use.
 
 Do not register only a single raw SKILL.md URL: a single-file install does not
 provide this bundle's companion references. The plain `skills/` folder is not
