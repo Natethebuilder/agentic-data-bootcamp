@@ -20,7 +20,8 @@ Use your own `agentic-data-labuser-...` workspace, shared with Labs 02 and 03.
 Leave their items alone and keep **DBTSource read-only**. Organizers give you and
 your workspace identity read access to DBTSource. As workspace Contributor, you
 create `dbt_lab_job`, `dbt_lab_airflow` and its workspace-identity connection
-yourself. If source access or the identity is missing, ask the organizer rather
+with Copilot; attaching that connection to the Airflow job is the one browser
+step. If source access or the identity is missing, ask the organizer rather
 than creating replacement source data or changing permissions.
 
 ## Actions

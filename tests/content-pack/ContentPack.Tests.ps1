@@ -124,7 +124,7 @@ Describe 'Content pack' {
     }
 
     It 'keeps every lab self-contained for Copilot and the Student ZIP' {
-        foreach ($folder in 'labs/02-agentic-ai-for-analysts', 'labs/03-zava-lakehouse', 'labs/05-db-ai-engineering', 'labs/06-cosmosdb-agentic-ai') {
+        foreach ($folder in 'labs/02-agentic-ai-for-analysts', 'labs/03-zava-lakehouse', 'labs/04-dbt-airflow', 'labs/05-db-ai-engineering', 'labs/06-cosmosdb-agentic-ai') {
             Join-Path $script:Root "$folder/.github/copilot-instructions.md" | Should -Exist
         }
         Join-Path $script:Root 'labs/02-agentic-ai-for-analysts/.github/copilot/settings.json' | Should -Exist
