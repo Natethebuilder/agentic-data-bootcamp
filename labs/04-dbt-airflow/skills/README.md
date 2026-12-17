@@ -19,7 +19,7 @@ bootcamp's Student ZIP or clone the bootcamp repository. After
 reviewing the files, run this from this lab's folder, `labs/04-dbt-airflow`, in
 a terminal:
 
-```powershell
+```bash
 copilot skill add ./skills
 copilot skill list
 ```
@@ -30,6 +30,12 @@ keep the extracted checkout at that path. In an existing Copilot session use
 are enabled and point to the intended copy, particularly if another plugin
 already supplies the same names.
 
+For the challenge edition, begin with [Challenge 0](../challenges/challenge-0-foundation-setup.md)
+and choose Option A in [Challenge 1](../challenges/challenge-1-dbt-skills.md).
+The CLI's directory-add confirmation shows the registered path; `copilot skill list`
+may show only skill names and descriptions. CLI registration does not by itself
+activate the skills in VS Code Agent mode. Verify discovery in the client you use.
+
 Do not register only a single raw SKILL.md URL: a single-file install does not
 provide this bundle's companion references. The plain `skills/` folder is not
 automatically a project skill-discovery location. Other clients have their own
@@ -38,23 +44,21 @@ installation/discovery rules; follow the documentation for your client.
 Skills do not install Fabric tools, grant permissions or create resources.
 Use Microsoft Learn MCP, if available, for current official documentation.
 Do not install local dbt or an external Airflow runtime for the native lab.
-The [latest rehearsal](../README.md#time-and-compute) completed steps 1–7
-using additional Spark/SQL/modeling skills and execution tools; these two dbt
-skills alone were not sufficient for the whole workshop. The model was saved
-but did not refresh successfully. Airflow resources and a paused DAG were
-saved, but connection attachment and a scheduled run were not completed.
-Follow the [step 8 runbook](../README.md#step-8-direct-lake-runbook-optional)
-and [step 9 runbook](../README.md#step-9-airflow-runbook) for the remaining
-portal actions and acceptance checks. Airflow creation auto-started compute
-in the rehearsal; verify the environment state immediately.
+These two dbt skills do not supply every modeling or orchestration capability.
+Follow [Challenge 4](../challenges/challenge-4-semantic-model.md) for Direct Lake
+and [Challenge 5](../challenges/challenge-5-airflow-schedule.md) for the Airflow
+preparation, browser steps and acceptance checks.
+The [rehearsal notes](dbt-authoring-cli/references/api-first-lakehouse.md)
+record observations and limits, not a guarantee of success in your workspace.
+Airflow creation can start compute; verify its state immediately.
 
 ## Source, refresh and license
 
 These snapshots come from a reviewed Skills for Fabric contribution.
-The root [README](../README.md#editing-the-starter) describes how maintainers
-regenerate the bundle from an explicitly selected source checkout. Review
-sources periodically and when new relevant information is discovered; do
-not automatically overwrite installed skills.
+Follow the [refresh policy](dbt-authoring-cli/references/refresh-and-validation.md)
+when reviewing updates. Preserve both skill folders and their companion
+references; the previous bundle-generation tools are no longer shipped.
+Do not automatically overwrite installed skills.
 
 Shared Fabric documentation links point to Microsoft's upstream repository.
 The complete bundled skills retain the separate [MIT license](LICENSE).
