@@ -34,9 +34,9 @@ Two builds total: **one full interactive dbt build and one Airflow-triggered bui
 ## Before the timer
 
 - Finish Challenge 0, including browser sign-in. Enter TAPs only on Microsoft's page; organizers ensure validity throughout the workshop.
-- Organizers provide your workspace, an active dedicated **F2**, prepared `dbt_lab_job`, and read access to **DBTSource** (5 customers, 5 products, 10 orders).
-- They also prepare **Stopped** `dbt_lab_airflow` with an attached, authorized workspace-identity connection. See the [handover](challenge-5-airflow-schedule.md#organizer-preparation-before-the-timer).
-- Organizers rehearse the actual F2 route, especially Airflow cold start + build + shutdown. Missing prerequisites are not participant provisioning exercises.
+- Organizers provide your workspace, an active dedicated **F2**, its workspace identity, and read access to **DBTSource** (5 customers, 5 products, 10 orders) for you and that identity.
+- You create `dbt_lab_job` in Challenge 3, and `dbt_lab_airflow` with its workspace-identity connection in [Challenge 5](challenge-5-airflow-schedule.md#1-create-the-airflow-item-and-attach-its-connection).
+- Organizers rehearse the actual F2 route, especially Airflow cold start + build + shutdown. Missing source access or identity is not a participant provisioning exercise.
 
 ## Know your workspaces
 

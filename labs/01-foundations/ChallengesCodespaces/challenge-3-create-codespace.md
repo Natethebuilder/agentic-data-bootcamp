@@ -10,11 +10,11 @@
 
 ### 1. Open the bootcamp organization
 1. Sign in to **https://github.com** with the account you used in Challenge 2.
-2. Go to **https://github.com/settings/organizations** and open the bootcamp organization
-   (or select **Open your codespace** in your bootcamp email).
+2. Go to **https://github.com/settings/organizations** and open the bootcamp organization,
+   **hackathon-orange-beaver-76** (or select **Open your codespace** in your bootcamp email).
 
 ### 2. Open the lab repository
-Open the bootcamp/lab repository in the organization.
+Open **https://github.com/hackathon-orange-beaver-76/agentic-data-bootcamp**.
 
 ### 3. Create the codespace
 1. Select the green **`<> Code`** button.

@@ -9,9 +9,9 @@ dbt turns source data into reusable staging models, dimensions and a fact table,
 ## Prompt
 
 ```text
-Use the dbt skills and my resolved workspace. Inspect the prepared dbt_lab_job:
-it must target dbt_lab_lakehouse with the Lakehouse adapter and schema dbo.
-If missing, report the organizer prerequisite. Never replace unrelated items.
+Use the dbt skills and my resolved workspace. Reuse dbt_lab_job or, if missing,
+create it: it must target dbt_lab_lakehouse with the Lakehouse adapter and schema dbo.
+Never replace unrelated items.
 Check execution permission and existing runs before submitting; don't elevate roles.
 
 Create/review the project in labs/04-dbt-airflow/dbt_lab without overwriting
@@ -75,6 +75,6 @@ Open **dbt_lab_job → run results**, then your Lakehouse's **SQL analytics endp
 
 **Think:** what join mistake could make the fact's `unique` test fail?
 
-While the build runs, review generated SQL or draft the [Airflow DAG](challenge-5-airflow-schedule.md). Don't start another compute workload. On a failure, inspect its exact error and rows—never weaken the tests. See [F2 safety](README.md#work-safely-on-your-f2).
+While the build runs, review generated SQL, draft the [Airflow DAG](challenge-5-airflow-schedule.md) or create its [workspace-identity connection](challenge-5-airflow-schedule.md#1-create-the-airflow-item-and-attach-its-connection) (step 1 only; it uses no compute). Don't create the Airflow item or start another compute workload. On a failure, inspect its exact error and rows—never weaken the tests. See [F2 safety](README.md#work-safely-on-your-f2).
 
 **Next:** [Challenge 4](challenge-4-semantic-model.md)

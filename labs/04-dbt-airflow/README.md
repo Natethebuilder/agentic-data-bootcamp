@@ -20,15 +20,16 @@ This is not a claim that the complete timed Airflow route has been validated.
 
 ## Prerequisites
 
-Organizers provide your own workspace on an active dedicated F2, read access to
-**DBTSource**, the prepared `dbt_lab_job`, and a **Stopped** `dbt_lab_airflow` with
-an authorized workspace-identity connection. Follow
-[Airflow preparation](challenges/challenge-5-airflow-schedule.md#organizer-preparation-before-the-timer).
-An empty workspace alone is not enough for this route.
+Organizers provide your own workspace on an active dedicated F2, its workspace
+identity, and read access to **DBTSource** for you and that identity. As
+workspace Contributor, you create `dbt_lab_job` in
+[Challenge 3](challenges/challenge-3-dbt-pipeline.md) and `dbt_lab_airflow` with
+its connection in
+[Challenge 5](challenges/challenge-5-airflow-schedule.md#1-create-the-airflow-item-and-attach-its-connection).
 
 Keep DBTSource read-only and leave Labs 02 and 03's items alone. Missing source
-data, jobs, connections or access are organizer prerequisites, not instructions
-to create substitute data or grant yourself roles.
+data, identity or access are organizer prerequisites, not instructions to create
+substitute data or grant yourself roles.
 
 ## Challenges
 

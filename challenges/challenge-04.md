@@ -17,27 +17,28 @@ targets **50 minutes after pre-work**; this is a target, not a verified completi
 time.
 
 Use your own `agentic-data-labuser-...` workspace, shared with Labs 02 and 03.
-Leave their items alone and keep **DBTSource read-only**. Organizers must prepare
-`dbt_lab_job`, source access, and a **Stopped** `dbt_lab_airflow` with an authorized
-workspace-identity connection. If anything is missing, ask the organizer rather
+Leave their items alone and keep **DBTSource read-only**. Organizers give you and
+your workspace identity read access to DBTSource. As workspace Contributor, you
+create `dbt_lab_job`, `dbt_lab_airflow` and its workspace-identity connection
+yourself. If source access or the identity is missing, ask the organizer rather
 than creating replacement source data or changing permissions.
 
 ## Actions
 
-**[Open Lab 04: workshop overview and challenge route](https://github.com/Remc0000/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/README.md).**
+**[Open Lab 04: workshop overview and challenge route](https://github.com/hackathon-orange-beaver-76/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/README.md).**
 These links open the actual lab pages on GitHub, outside this portal; use the
 challenge route, not the old notebook or project-ZIP instructions.
 
 Before the timer, reuse your Lab 01 Codespace, open
 `/workspaces/agentic-data-bootcamp/labs/04-dbt-airflow/`, and complete
-[Challenge 0: tools, sign-in and workspace access](https://github.com/Remc0000/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-0-foundation-setup.md).
+[Challenge 0: tools, sign-in and workspace access](https://github.com/hackathon-orange-beaver-76/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-0-foundation-setup.md).
 Then follow the prompts and success checks in order:
 
-1. [Choose your dbt guidance: reuse skills, create skills or use Learn MCP](https://github.com/Remc0000/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-1-dbt-skills.md).
-2. [Create your Lakehouse and one schema shortcut](https://github.com/Remc0000/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-2-lakehouse-and-shortcuts.md).
-3. [Build and test the star schema](https://github.com/Remc0000/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-3-dbt-pipeline.md).
-4. [Create and verify the Direct Lake semantic model](https://github.com/Remc0000/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-4-semantic-model.md).
-5. [Schedule one Airflow build, then stop the environment](https://github.com/Remc0000/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-5-airflow-schedule.md).
+1. [Choose your dbt guidance: reuse skills, create skills or use Learn MCP](https://github.com/hackathon-orange-beaver-76/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-1-dbt-skills.md).
+2. [Create your Lakehouse and one schema shortcut](https://github.com/hackathon-orange-beaver-76/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-2-lakehouse-and-shortcuts.md).
+3. [Build and test the star schema](https://github.com/hackathon-orange-beaver-76/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-3-dbt-pipeline.md).
+4. [Create and verify the Direct Lake semantic model](https://github.com/hackathon-orange-beaver-76/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-4-semantic-model.md).
+5. [Schedule one Airflow build, then stop the environment](https://github.com/hackathon-orange-beaver-76/agentic-data-bootcamp/blob/main/labs/04-dbt-airflow/challenges/challenge-5-airflow-schedule.md).
 
 Sequence compute: dbt, then model refresh, then Airflow. Keep threads at 1,
 full refresh off and native dbt scheduling off. Run one interactive build and

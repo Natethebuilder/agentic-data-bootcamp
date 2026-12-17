@@ -6,36 +6,33 @@
 
 Airflow orchestrates the **existing native dbt job**. You will prove one scheduled build—not just save a DAG—and stop the environment afterwards.
 
-## Organizer preparation (before the timer)
+## Before you start
 
-Participants keep their provisioned **Contributor** role. **Member/Admin** is needed for permission setup, not as a participant workaround; workspace ownership alone does not satisfy the prerequisites or prove a scheduled run works.
+You keep your provisioned **Contributor** role, which is enough to create the Airflow item and its connection. Your workspace identity already exists with the **Contributor** role in your workspace, and organizers give it read access to **DBTSource**: Airflow runs the dbt build as that identity, so your own access is not proof. Don't grant roles or change workspace or tenant settings.
 
-Prepare **dbt_lab_airflow**, leave it **Stopped**, and make a workspace-identity Fabric connection available to the participant with **Allow Code-First Artifacts** enabled at creation. Verify that identity can execute dbt **and read DBTSource**, including any required tenant API setting. Supply the connection name and GUID. Keep Fabric Connections on, Git sync off and native dbt scheduling off. The participant attaches the connection below unless already attached.
+Item and connection creation can also be automated; see the [API preparation notes](../skills/dbt-authoring-cli/references/lakehouse-airflow.md#api-preparation-and-permission-boundaries). Attaching the connection is a browser step.
 
-Rehearse cold start + build + shutdown within 15 minutes on the actual F2. These are prerequisites, not participant permission-administration tasks.
+## 1. Create the Airflow item and attach its connection
 
-Item/connection creation can be automated; granting workspace access needs **Member or Admin**. See the [API preparation notes](../skills/dbt-authoring-cli/references/lakehouse-airflow.md#api-preparation-and-permission-boundaries).
+Creating a connection alone is not enough: this browser step attaches it to the Airflow item so the DAG can use it.
 
-## 1. Attach the connection in Fabric
+1. In Fabric, go to **Settings > Manage connections and gateways > New**. Create a **dbt Job** connection with **Workspace identity** authentication, named with your workspace suffix, and select **Allow Code-First Artifacts** before **Create**: it can't be changed later. Reuse an existing connection only if it matches exactly. This uses no compute, so you can do it while the Challenge 3 build runs.
+2. In your **agentic-data-labuser** workspace—not **DBTSource**—create an **Apache Airflow Job** named **dbt_lab_airflow** on the **Starter pool**, while no dbt build or model refresh is running. Creation can start the environment: check its state right away and **stop** it until it shows **Stopped**.
+3. Open the item's **Connections** panel. Under **All available connections**, find your connection and select **+** beside it. If already attached, do not add another connection.
+4. Confirm the connection is added to this Airflow item, not merely available. Give Copilot its **connection GUID**, not its name.
+5. In the item settings, confirm **Fabric Connections** is enabled and **Git sync** is off. If the identity is missing, or the connection or **+** is refused, ask the organizer before starting compute.
 
-This browser step makes the prepared connection available to the DAG; creating a connection alone is not enough.
-
-1. Open your **agentic-data-labuser** workspace—not **DBTSource**—and open **dbt_lab_airflow**. Keep the environment **Stopped**.
-2. Open the item's **Connections** panel. Under **All available connections**, find the name supplied by the organizer and select **+** beside it. If already attached, do not add another connection.
-3. Confirm the connection is added to this Airflow item, not merely available. Give Copilot its **connection GUID**, not its name.
-4. In the item settings, confirm **Fabric Connections** is enabled and **Git sync** is off. If these settings are wrong, the connection is missing, or **+** fails, ask the organizer to fix preparation before starting compute.
-
-**Check:** the connection is attached and the environment is still **Stopped**. Follow Microsoft's [connection setup guide](https://learn.microsoft.com/en-us/fabric/data-factory/apache-airflow-jobs-workspace-identity) for the UI, but do **not** use its **Run DAG** step: this challenge requires a scheduled run.
+**Check:** the connection is attached and the environment is still **Stopped**. Follow Microsoft's [connection setup guide](https://learn.microsoft.com/en-us/fabric/data-factory/apache-airflow-jobs-workspace-identity) for the UI, skipping its steps that enable the identity and grant it a role, and do **not** use its **Run DAG** step: this challenge requires a scheduled run.
 
 ## 2. Ask Copilot to prepare and guide the run
 
 ```text
-Use the successful dbt_lab_job and prepared dbt_lab_airflow in my workspace.
+Use the successful dbt_lab_job and my Stopped dbt_lab_airflow in my workspace.
 Verify the saved dbt command is unfiltered build, native scheduling off,
 and no dbt/notebook/model-refresh workload remains active.
 Inspect Airflow's pool/state and attached Fabric connection; use its GUID, not name.
 Verify workspace-identity execution and source access. My user access is not proof.
-If preparation or both API and portal monitor/stop routes are missing, stop before compute.
+If setup or both API and portal monitor/stop routes are missing, stop before compute.
 Don't create identities, grant roles, introduce secrets or change workspace settings.
 If you cannot control the browser, guide me through the browser steps below;
 wait for my confirmations rather than claiming you clicked or verified the UI.
@@ -85,7 +82,7 @@ Use these steps when Copilot cannot control the UI. Keep Copilot informed at eac
 - Its linked dbt build passed all six models and six tests.
 - DAG **Paused**, environment **Stopped**, and no dbt build left active.
 
-**F2 warning:** documented default Airflow consumption is **10 CUs**, versus F2's 2 CUs; Airflow and its triggered Spark job overlap. Bursting does not guarantee completion. Don't increase nodes or retry throttled runs; follow [F2 safety](README.md#work-safely-on-your-f2). Creation can auto-start compute—check state if organizers are still preparing it.
+**F2 warning:** documented default Airflow consumption is **10 CUs**, versus F2's 2 CUs; Airflow and its triggered Spark job overlap. Bursting does not guarantee completion. Don't increase nodes or retry throttled runs; follow [F2 safety](README.md#work-safely-on-your-f2). Creation can auto-start compute—check its state right after you create it.
 
 **Think:** why doesn't an Airflow task timeout guarantee that remote dbt compute stopped?
 

@@ -17,7 +17,7 @@
 4. Accept the **organization invitation**.
 
 ### 2. Check that you're in
-Go to **https://github.com/settings/organizations** – the bootcamp organization should be listed.
+Go to **https://github.com/settings/organizations** – the bootcamp organization, **hackathon-orange-beaver-76**, should be listed.
 
 ### 3. Check your Copilot billing settings
 1. Go to **https://github.com/settings/copilot** (Profile picture → **Settings** → **Copilot**).
